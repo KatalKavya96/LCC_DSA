@@ -1,17 +1,16 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { short } from "../../lib/scores";
 
 const RADIUS = 48;
 const LENGTH = 2 * Math.PI * RADIUS;
 
-// Cut, not rounded, so 69.96 never reads as a 70 pass. Averages arrive with
-// two decimals.
-const short = (percent) => Math.floor(percent * 10 + 1e-6) / 10;
 const attemptPercent = ({ score, maxScore }) => `${Math.round((score / maxScore) * 10000) / 100}%`;
 
-function Ring({ average, passMark = null, color }) {
+// With a badge, the ring goes around it and the number is written elsewhere.
+function Ring({ average, passMark = null, color, badge }) {
   const text = average == null ? "NA" : `${short(average)}%`;
-  return (
-    <svg viewBox="0 0 116 116" className="size-28" aria-hidden="true">
+  const ring = (
+    <svg viewBox="0 0 116 116" className={badge ? "size-28 max-sm:size-[60px]" : "size-28"} aria-hidden="true">
       <circle cx="58" cy="58" r={RADIUS} fill="none" stroke="var(--border)" strokeWidth="8" />
       <circle
         cx="58" cy="58" r={RADIUS} fill="none" stroke={color} strokeWidth="8" transform="rotate(-90 58 58)"
@@ -24,24 +23,26 @@ function Ring({ average, passMark = null, color }) {
           transform={`rotate(${passMark * 3.6} 58 58)`}
         />
       )}
-      <text x="58" y="52" textAnchor="middle" dominantBaseline="central" fill="var(--foreground)" fontSize={text.length > 4 ? 20 : 24} fontWeight="700">{text}</text>
-      <text x="58" y="73" textAnchor="middle" dominantBaseline="central" fill="var(--muted-foreground)" fontSize="11">Average</text>
+      {!badge && <text x="58" y="52" textAnchor="middle" dominantBaseline="central" fill="var(--foreground)" fontSize={text.length > 4 ? 20 : 24} fontWeight="700">{text}</text>}
+      {!badge && <text x="58" y="73" textAnchor="middle" dominantBaseline="central" fill="var(--muted-foreground)" fontSize="11">Average</text>}
     </svg>
   );
+  if (!badge) return ring;
+  return <span className="relative block">{ring}<span className="absolute inset-0 flex items-center justify-center">{badge}</span></span>;
 }
 
 // An average without the scores behind it, as classmates see it.
-export function AverageRing({ label, average, color }) {
+export function AverageRing({ label, average, color, badge }) {
   return (
     <div role="img" aria-label={`${label} average: ${average}%`} className="shrink-0">
-      <Ring average={average} color={color} />
+      <Ring average={average} color={color} badge={badge} />
     </div>
   );
 }
 
 // An average as a ring, with the pass mark as a line across it. Hovering,
 // focusing or tapping it shows the scores behind the average.
-export default function ScoreRing({ label, average, passMark = null, color, events }) {
+export default function ScoreRing({ label, average, passMark = null, color, events, badge }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const tipId = useId();
@@ -64,7 +65,7 @@ export default function ScoreRing({ label, average, passMark = null, color, even
   return (
     <div
       ref={ref}
-      className="relative shrink-0"
+      className={badge ? "shrink-0 sm:relative" : "relative shrink-0"}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(true); }}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") setOpen(false); }}
     >
@@ -77,10 +78,10 @@ export default function ScoreRing({ label, average, passMark = null, color, even
         onBlur={() => setOpen(false)}
         className="block cursor-pointer rounded-full"
       >
-        <Ring average={average} passMark={passMark} color={color} />
+        <Ring average={average} passMark={passMark} color={color} badge={badge} />
       </button>
       {open && (
-        <div id={tipId} role="tooltip" className="absolute left-0 top-full z-20 mt-2 w-64 max-w-[70vw] rounded-lg border border-border bg-popover px-4 py-3 text-xs text-popover-foreground shadow-lg">
+        <div id={tipId} role="tooltip" className={`absolute z-20 mt-2 rounded-lg text-left ${badge ? "inset-x-4 top-28 sm:inset-x-auto sm:left-1/2 sm:top-full sm:w-64 sm:-translate-x-1/2" : "left-0 top-full w-64 max-w-[70vw]"} border border-border bg-popover px-4 py-3 text-xs text-popover-foreground shadow-lg`}>
           {taken.length ? (
             <>
               <ul className="flex flex-col gap-1.5">

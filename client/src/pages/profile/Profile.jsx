@@ -4,9 +4,10 @@ import { Link, useParams } from "react-router-dom";
 import LeetcodeVerifyCard from "../../components/Profile/LeetcodeVerifyCard.jsx";
 import ProfileStats from "../../components/Profile/stats/ProfileStats.jsx";
 import { PLATFORMS, buildView } from "../../components/Profile/stats/platforms.js";
-import { MilestoneAverages, MilestoneScores, OaScores } from "../../components/milestones/ScoreSections";
+import { MilestoneScores, OaScores } from "../../components/milestones/ScoreSections";
 import { isVerified } from "../../lib/verification";
 import PodCards from "../../components/Profile/PodCards.jsx";
+import TrophyShelf, { OwnLinks } from "../../components/Profile/TrophyShelf.jsx";
 import ProfileSidebar from "./ProfileSidebar";
 import { getBasicInfo } from "../../api/auth.api.js";
 import { getUserMilestones } from "../../api/milestones.api.js";
@@ -219,7 +220,6 @@ function Profile() {
     ? allStats && (leetcodeData || codeforcesData)
     : selected === "leetcode" ? leetcodeData : codeforcesData;
 
-  const hasPodWork = milestone && (milestone.scores || milestone.averages || milestone.next || milestone.practice || milestone.awards.length > 0);
   const shown = selected === "all"
     ? Object.keys(PLATFORMS).filter((platform) => userData[`${platform}Username`])
     : [selected];
@@ -239,7 +239,6 @@ function Profile() {
         userData={userData}
         milestone={milestone}
         isOwner={isOwner}
-        isSignedIn={Boolean(user?.username)}
         selected={selected}
         onSelect={selectPlatform}
         isSyncing={isSyncing}
@@ -247,18 +246,21 @@ function Profile() {
       />
 
       <div ref={statsRef} className="@container w-full min-w-0 flex-1 scroll-mt-20">
-        {selected === "all" && hasPodWork && (
-          <section aria-labelledby="pod-work" className="mb-10 border-b border-input pb-10">
-            <h2 id="pod-work" className="mb-4 text-lg font-bold text-foreground">Milestones and pod work</h2>
-            {milestone.scores && (
-              <div className="mb-6 flex flex-col gap-6">
-                <MilestoneScores key={targetUsername} milestones={milestone.scores.milestones} actual={milestone.actual} linked={isOwner} />
-                <OaScores oa={milestone.scores.oa} linked={isOwner} />
-              </div>
+        {selected === "all" && milestone && (
+          <div className="mb-10 flex flex-col gap-6 border-b border-input pb-10">
+            <TrophyShelf milestone={milestone} />
+            {isOwner && milestone.scores && <OwnLinks next={milestone.next} oa={milestone.scores.oa} />}
+            {!isOwner && milestone.scores && (
+              <details className="panel">
+                <summary className="cursor-pointer text-sm font-semibold">Marks and pod work (admins only)</summary>
+                <div className="mt-6 flex flex-col gap-6">
+                  <MilestoneScores key={targetUsername} milestones={milestone.scores.milestones} actual={milestone.actual} />
+                  <OaScores oa={milestone.scores.oa} />
+                  <PodCards next={milestone.next} practice={milestone.practice} />
+                </div>
+              </details>
             )}
-            {milestone.averages && <div className="mb-6"><MilestoneAverages key={targetUsername} milestones={milestone.averages} /></div>}
-            <PodCards milestone={milestone} isOwner={isOwner} />
-          </section>
+          </div>
         )}
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-foreground">{statsTitle}</h2>

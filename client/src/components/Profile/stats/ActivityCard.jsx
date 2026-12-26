@@ -4,7 +4,7 @@ import { activitySummary, monthBlocks } from "./activity.js";
 
 const shade = (count) => `var(--heat-${count === 0 ? 0 : count < 2 ? 1 : count < 5 ? 2 : count < 10 ? 3 : 4})`;
 
-export default function ActivityCard({ heatmap, className }) {
+export default function ActivityCard({ heatmap, activeDays, className }) {
   const months = useMemo(() => monthBlocks(heatmap), [heatmap]);
   const { submissions, maxStreak, currentStreak } = useMemo(() => activitySummary(months), [months]);
   const scroller = useRef(null);
@@ -17,7 +17,7 @@ export default function ActivityCard({ heatmap, className }) {
   return (
     <Card className={className}>
       <dl className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-        {[["Submissions", submissions], ["Max streak", maxStreak], ["Current streak", currentStreak]].map(([label, value]) => (
+        {[["Submissions", submissions], ["Active days", activeDays ?? "-"], ["Max streak", maxStreak], ["Current streak", currentStreak]].map(([label, value]) => (
           <div key={label} className="flex gap-1.5">
             <dt>{label}</dt>
             <dd className="font-bold text-foreground">{value.toLocaleString()}</dd>

@@ -32,6 +32,8 @@ function contestSummary(key, profile) {
     rating,
     peak: profile.peakRating,
     title: profile.contestBadge,
+    contests: stats.contestsAttended || 0,
+    history: profile.contestHistory || [],
     facts,
   };
 }
@@ -47,11 +49,7 @@ export function buildView({ selected, allStats, profiles }) {
     questions: one ? one.stats?.totalQuestions : allStats?.totalQuestions,
     activeDays: one ? one.stats?.activeDays : allStats?.totalActiveDays,
     heatmap: (one ? one.heatmap : allStats?.heatmap) || [],
-    contests: shown.map((key) => ({ key, count: profiles[key].stats.contestsAttended || 0 })),
     rankings: shown.map((key) => contestSummary(key, profiles[key])),
-    ratings: shown
-      .map((key) => ({ key, history: profiles[key].contestHistory || [] }))
-      .filter(({ history }) => history.length > 1),
     distribution: shown.map((key) => ({
       key,
       total: profiles[key].stats.totalQuestions || 0,

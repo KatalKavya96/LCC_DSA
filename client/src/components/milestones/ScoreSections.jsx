@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { CheckCircle2, Lock, XCircle } from "lucide-react";
 import Card from "../Profile/stats/Card.jsx";
 import Rows from "../Profile/stats/Rows.jsx";
 import EventList from "./EventList";
-import ScoreRing, { AverageRing } from "./ScoreRing";
+import ScoreRing from "./ScoreRing";
 import { milestoneColor } from "../../lib/milestoneColor";
 
 const KINDS = { contest: "Contests", mock: "Mocks" };
@@ -38,7 +37,7 @@ function RingRow({ label, held, taken, average, highest, passMark = null, color,
   );
 }
 
-function MilestoneButtons({ milestones, level, onPick, isLocked = () => false }) {
+function MilestoneButtons({ milestones, level, onPick, isLocked }) {
   return (
     <div role="group" aria-label="Milestone" className="mb-6 grid grid-cols-5 gap-2">
       {milestones.map((m) => {
@@ -62,35 +61,11 @@ function MilestoneButtons({ milestones, level, onPick, isLocked = () => false })
   );
 }
 
-// The same card on a classmate's profile: only averages. The server leaves out
-// any that would give a single mark away, so the card can't say why one is missing.
-export function MilestoneAverages({ milestones }) {
-  const [picked, setPicked] = useState(null);
-  const current = milestones.find((m) => m.level === picked) ?? milestones.findLast((m) => m.averages.length) ?? milestones[0];
-  if (!current) return null;
-  const { level, name, averages } = current;
-  return (
-    <Card title="Milestone averages">
-      <MilestoneButtons milestones={milestones} level={level} onPick={setPicked} />
-      <h3 className="mb-4 text-sm font-semibold">{name}</h3>
-      {!averages.length && <p className="text-sm text-subtle-foreground">No average to show yet.</p>}
-      <div className="flex flex-wrap gap-x-12 gap-y-6">
-        {averages.map(({ kind, average }) => (
-          <div key={kind} className="flex items-center gap-7">
-            <AverageRing label={`${name} ${KINDS[kind].toLowerCase()}`} average={average} color={milestoneColor(level)} />
-            <p className="text-sm text-muted-foreground">{KINDS[kind]}</p>
-          </div>
-        ))}
-      </div>
-    </Card>
-  );
-}
-
 // One card for every milestone; the buttons switch it. It opens on the
 // milestone the student is working towards; later ones are locked unless they
-// already hold a score. Scores are private: the server
-// sends them only to the student and admins.
-export function MilestoneScores({ milestones, actual, linked = false }) {
+// already hold a score. Only admins see this card;
+// students have the Scores page.
+export function MilestoneScores({ milestones, actual }) {
   const [picked, setPicked] = useState(null);
   const current = milestones.find((m) => m.level === (picked ?? actual + 1)) ?? milestones.at(-1);
   if (!current) return null;
@@ -116,20 +91,16 @@ export function MilestoneScores({ milestones, actual, linked = false }) {
             </div>
           ))}
         </div>
-        {events.length > 0 && <div className="border-t border-border pt-5 @2xl:border-t-0 @2xl:pt-0"><EventList events={events} linked={linked} /></div>}
+        {events.length > 0 && <div className="border-t border-border pt-5 @2xl:border-t-0 @2xl:pt-0"><EventList events={events} /></div>}
       </div>}
     </Card>
   );
 }
 
-// The Juspay mock OAs, which never count towards a milestone. `linked` is for
-// the student's own card: it leads to the Scores page.
-export function OaScores({ oa, linked = false }) {
+// The Juspay mock OAs, which never count towards a milestone.
+export function OaScores({ oa }) {
   return (
-    <Card
-      title="Juspay mock OAs"
-      aside={linked && oa.held > 0 && <Link to="/workspace/scores" className="text-sm font-semibold text-brand">All scores</Link>}
-    >
+    <Card title="Juspay mock OAs">
       {!oa.held ? <p className="text-sm text-subtle-foreground">None held yet</p> : (
         <div className="grid items-start gap-x-12 gap-y-6 @2xl:grid-cols-2">
           <div className="flex items-center gap-7">
@@ -141,7 +112,7 @@ export function OaScores({ oa, linked = false }) {
               ]}
             />
           </div>
-          <div className="border-t border-border pt-5 @2xl:border-t-0 @2xl:pt-0"><EventList events={oa.events} linked={linked} /></div>
+          <div className="border-t border-border pt-5 @2xl:border-t-0 @2xl:pt-0"><EventList events={oa.events} /></div>
         </div>
       )}
     </Card>

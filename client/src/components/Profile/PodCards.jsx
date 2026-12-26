@@ -1,10 +1,6 @@
 import { CheckCircle2 } from "lucide-react";
-import { Link } from "react-router-dom";
-import MilestoneBadge from "../milestones/MilestoneBadge";
 import { formatTask } from "../../lib/nextMilestone";
 import Card from "./stats/Card.jsx";
-
-const day = (date) => new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 function progress(c) {
   if (c.type === "event_score" && !c.unavailable) return c.current == null ? `Needs ${c.target}%` : `${c.current}% of ${c.target}%`;
@@ -35,12 +31,11 @@ function NextMilestone({ next }) {
   );
 }
 
-function Solved({ label, to, done, total }) {
-  const name = to ? <Link to={to} className="hover:text-foreground">{label}</Link> : label;
+function Solved({ label, done, total }) {
   return (
     <li>
       <p className="flex justify-between gap-4 text-sm">
-        <span className="text-muted-foreground">{name}</span>
+        <span className="text-muted-foreground">{label}</span>
         <span className="font-semibold">{done} / {total}</span>
       </p>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-foreground/10" aria-hidden="true">
@@ -50,46 +45,24 @@ function Solved({ label, to, done, total }) {
   );
 }
 
-function Practice({ practice, isOwner }) {
+function Practice({ practice }) {
   return (
     <Card title="Problems solved">
       <ul className="flex flex-col gap-4">
-        <Solved label="Juspay OA" to={isOwner && "/workspace/juspay-oa"} {...practice.juspay} />
-        <Solved label="Assignments" to={isOwner && "/workspace/assignments"} {...practice.assignments} />
+        <Solved label="Juspay OA" {...practice.juspay} />
+        <Solved label="Assignments" {...practice.assignments} />
       </ul>
     </Card>
   );
 }
 
-function Earned({ awards }) {
+// What an admin checks on a student's profile. The student sees the same on
+// the Milestones, Juspay OA and Assignments pages.
+export default function PodCards({ next, practice }) {
   return (
-    <Card title="Milestones earned">
-      <ul className="flex flex-wrap gap-x-8 gap-y-4">
-        {awards.map(({ level, awardedAt }) => (
-          <li key={level} className="flex items-center gap-3 text-sm">
-            <MilestoneBadge level={level} size={40} />
-            <span><span className="block font-semibold">Milestone {level}</span><span className="text-xs text-subtle-foreground">{day(awardedAt)}</span></span>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
-
-// What matters to the pod. The server leaves out `next` and `practice` for
-// anyone but the student and admins; earned milestones are public.
-export default function PodCards({ milestone, isOwner }) {
-  const { next, practice, awards } = milestone;
-  if (!next && !practice && !awards.length) return null;
-  return (
-    <div className="flex flex-col gap-6">
-      {(next || practice) && (
-        <div className="grid gap-6 @2xl:grid-cols-2">
-          {next && <NextMilestone next={next} />}
-          {practice && <Practice practice={practice} isOwner={isOwner} />}
-        </div>
-      )}
-      {awards.length > 0 && <Earned awards={awards} />}
+    <div className="grid gap-6 @2xl:grid-cols-2">
+      {next && <NextMilestone next={next} />}
+      <Practice practice={practice} />
     </div>
   );
 }

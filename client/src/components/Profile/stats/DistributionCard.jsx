@@ -34,11 +34,11 @@ const HEADINGS = {
   codeforces: "Codeforces, by problem rating",
 };
 
-export default function DistributionCard({ distribution }) {
+export default function DistributionCard({ distribution, total: all }) {
   return (
-    <Card title="Question distribution">
+    <Card title="Questions solved" aside={distribution.length > 1 && all != null && <span className="text-sm font-bold">{all} in total</span>} className="flex flex-col">
       {!distribution.length && <p className="text-sm text-subtle-foreground">No {PLATFORMS.leetcode.name} or {PLATFORMS.codeforces.name} data yet.</p>}
-      <div className="divide-y divide-border">
+      <div className="my-auto divide-y divide-border">
         {distribution.map(({ key, total, segments }) => (
           <div key={key} className="py-6 first:pt-0 last:pb-0">
             <h3 className="mb-4 text-xs text-subtle-foreground">{HEADINGS[key]}</h3>

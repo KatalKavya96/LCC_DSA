@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { BadgeCheck, BarChart3, ExternalLink, RefreshCw, UserCog } from "lucide-react";
 import { Link } from "react-router-dom";
-import LeaderboardRank from "../../components/Profile/LeaderboardRank";
 import PlatformLogo from "../../components/Profile/stats/PlatformLogo.jsx";
 import { PLATFORMS } from "../../components/Profile/stats/platforms.js";
 import MilestoneBadge from "../../components/milestones/MilestoneBadge";
@@ -37,7 +36,7 @@ function PlatformRow({ icon, name, isSelected, onSelect, children }) {
   );
 }
 
-function ProfileSidebar({ userData, milestone, isOwner, isSignedIn, selected, onSelect, isSyncing, onSync }) {
+function ProfileSidebar({ userData, milestone, isOwner, selected, onSelect, isSyncing, onSync }) {
   const { badge, batchRank } = milestone ?? {};
   const [imgError, setImgError] = useState(false);
 
@@ -90,10 +89,10 @@ function ProfileSidebar({ userData, milestone, isOwner, isSignedIn, selected, on
         <h1 className="max-w-full text-xl font-bold leading-snug tracking-tight">
           <StudentName name={userData.name} level={badge?.level} badge={false} full />
           {batchRank && (
-            <span className="ml-2 whitespace-nowrap text-xs font-normal tracking-normal text-muted-foreground" title="Place in the batch, by milestone and then questions solved">
+            <Link to="/workspace/community" className="ml-2 whitespace-nowrap text-xs font-normal tracking-normal text-muted-foreground hover:text-foreground" title="Place in the batch, by milestone and then questions solved">
               <span className="font-semibold text-foreground">#{batchRank.rank}</span> of {batchRank.total}
               <span className="sr-only"> in the batch</span>
-            </span>
+            </Link>
           )}
         </h1>
         {userData.lccAdmin && <p className="mt-1.5 flex"><LccAdminTag /></p>}
@@ -120,19 +119,19 @@ function ProfileSidebar({ userData, milestone, isOwner, isSignedIn, selected, on
       <div className="py-5">
         {platforms.length ? (
           <ul className="-mx-2.5 flex flex-col gap-0.5">
-            <PlatformRow
+            {platforms.length > 1 && <PlatformRow
               icon={<BarChart3 size={20} className="shrink-0 text-brand" />}
               name="All platforms"
               isSelected={selected === "all"}
               onSelect={() => onSelect("all")}
-            />
+            />}
             {platforms.map(({ key, handle, verified }) => (
               <PlatformRow
                 key={key}
                 icon={<PlatformLogo platform={key} className="size-5" />}
                 name={PLATFORMS[key].name}
-                isSelected={selected === key}
-                onSelect={() => onSelect(key)}
+                isSelected={platforms.length > 1 && selected === key}
+                onSelect={() => onSelect(platforms.length > 1 ? key : "all")}
               >
                 {verified && (
                   <span title="Verified account" className="shrink-0 text-success">
@@ -157,7 +156,6 @@ function ProfileSidebar({ userData, milestone, isOwner, isSignedIn, selected, on
         )}
       </div>
 
-      {isSignedIn && <LeaderboardRank showRank={isOwner} />}
     </aside>
   );
 }
