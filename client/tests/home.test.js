@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contestLine, contestName, contestTitle, countdownTo, dayOf, daysLeft, heldAtFrom, startOf } from "../src/lib/contests.js";
+import { calendarEntries, contestLine, contestName, contestTitle, countdownTo, dayOf, daysLeft, heldAtFrom, startOf } from "../src/lib/contests.js";
 import { headline, nearestFirst, taskBar } from "../src/lib/home.js";
 import { isLit, navItems } from "../src/pages/Workspace/navItems.js";
 
@@ -58,6 +58,16 @@ describe("contest dates", () => {
   it("are listed nearest first, with undated ones last", () => {
     const undated = { heldAt: null };
     expect(nearestFirst([undated, dayOnly, { ...timed, heldAt: "2027-01-05T00:00:00+05:30" }]).map((e) => e.heldAt)).toEqual(["2027-01-05T00:00:00+05:30", dayOnly.heldAt, null]);
+  });
+
+  it("share one calendar entry when they are held at the same time", () => {
+    const m1 = { level: 1, kind: "contest", label: "Newton M1 contest" };
+    const m2 = { level: 2, kind: "mock", label: "Newton M2 AI mock" };
+    expect(calendarEntries([{ ...m1, ...dayOnly }, { ...m2, ...dayOnly }, { ...m1, ...dayOnly }, { ...m1, ...timed }])).toEqual([
+      { heldAt: dayOnly.heldAt, hasStartTime: false, names: ["M1 contest", "M2 AI mock"] },
+      { heldAt: timed.heldAt, hasStartTime: true, names: ["M1 contest"] },
+    ]);
+    expect(calendarEntries([{ level: 4, kind: "contest", ...dayOnly }])[0].names).toEqual(["M4 contest"]);
   });
 
   it("use the contest's short name", () => {

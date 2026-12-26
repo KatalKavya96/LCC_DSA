@@ -183,6 +183,29 @@ describe("full milestone flow", () => {
     expect((await request(app).get("/api/v1/milestones/me/home")).status).toBe(401);
   });
 
+  it("the calendar follows the dates an admin adds, moves and takes off", async () => {
+    const [aAgent, sAgent] = [await loginAs(app, await admin()), await loginAs(app, await student())];
+    const events = "/api/v1/admin/milestones/events";
+    const add = async (body) => (await aAgent.post(events).send({ title: "Any", maxScore: 100, ...body })).body.data.event;
+    const calendar = async () => (await sAgent.get("/api/v1/milestones/me/calendar")).body.data;
+    expect(await calendar()).toEqual([]);
+
+    await add({ level: 2, kind: "mock", heldAt: "2099-01-11" });
+    const m1 = await add({ level: 1, kind: "contest", heldAt: "2099-01-11" });
+    await add({ level: 1, kind: "contest", heldAt: "" }); // no date yet
+    await add({ kind: "oa", heldAt: "2099-01-11" }); // belongs to no milestone
+    // Only what the calendar needs: no pass mark, title or maximum marks.
+    expect(await calendar()).toEqual([
+      { _id: m1._id, level: 1, kind: "contest", label: "Newton M1 contest", heldAt: "2099-01-11T00:00:00.000Z", hasStartTime: false },
+      expect.objectContaining({ level: 2, kind: "mock", label: "Newton M2 AI mock" }),
+    ]);
+
+    await aAgent.patch(`${events}/${m1._id}`).send({ title: "Any", heldAt: "2099-01-18T10:00+05:30" });
+    expect((await calendar())[1]).toMatchObject({ level: 1, heldAt: "2099-01-18T04:30:00.000Z", hasStartTime: true });
+    await aAgent.delete(`${events}/${m1._id}`);
+    expect((await calendar()).map((e) => e.level)).toEqual([2]);
+  });
+
   it("an admin can change one pass mark, and it applies at once", async () => {
     const s = await student({ questions: 300, peak: 1700 });
     await MilestoneAward.create({ userId: s._id, level: 1 });

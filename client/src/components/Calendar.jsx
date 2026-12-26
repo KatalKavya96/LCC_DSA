@@ -2,18 +2,32 @@ import { useRef } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 
+import { dayOf } from "../lib/contests";
 import { indiaIso, indiaTime } from "../lib/indiaTime";
 
 function EventContent({ event }) {
+  const { time, names } = event.extendedProps;
   return (
-    <div className="w-full overflow-hidden whitespace-normal px-1.5 py-1 text-xs leading-tight text-foreground max-sm:px-0 max-sm:text-[9px] max-sm:tracking-tight">
-      <div className="text-muted-foreground">{event.extendedProps.time}</div>
-      <div className="font-medium break-words">{event.title}</div>
+    <div className={`w-full overflow-hidden whitespace-normal px-1.5 py-1 text-xs leading-tight max-sm:px-0 max-sm:text-[9px] max-sm:tracking-tight ${names ? "text-white" : "text-foreground"}`}>
+      {time && <div className={names ? "" : "text-muted-foreground"}>{time}</div>}
+      {(names ?? [event.title]).map((name) => <div key={name} className="font-medium break-words">{name}</div>)}
     </div>
   );
 }
 
-export default function Calendar({ eventInfo }) {
+// Newton's blue, as on Home, so our own contests stand out from LeetCode's.
+const milestoneEvent = ({ heldAt, hasStartTime, names }) => ({
+  title: names.join(", "),
+  // A contest without a start time takes the whole day.
+  ...(hasStartTime ? { start: indiaIso(heldAt) } : { start: dayOf({ heldAt }), allDay: true }),
+  classNames: ["milestone-contest"],
+  backgroundColor: "#0673f9",
+  borderColor: "#0673f9",
+  extendedProps: { names, time: hasStartTime ? indiaTime(heldAt) : "" },
+});
+
+// `eventInfo` are LeetCode's contests, `milestones` ours from calendarEntries.
+export default function Calendar({ eventInfo, milestones = [] }) {
   const positionedAtToday = useRef(false);
 
   function scrollToToday({ el, isToday }) {
@@ -27,7 +41,7 @@ export default function Calendar({ eventInfo }) {
     });
   }
 
-  const events = (eventInfo || []).map((c) => ({
+  const leetcode = (eventInfo || []).map((c) => ({
     title: c.event,
     start: indiaIso(c.start),
     end: indiaIso(c.end),
@@ -36,6 +50,7 @@ export default function Calendar({ eventInfo }) {
     borderColor: "var(--border)",
     extendedProps: { time: indiaTime(c.start) },
   }));
+  const events = [...milestones.map(milestoneEvent), ...leetcode];
 
   return (
     <div className="w-full h-full relative z-10">
@@ -137,7 +152,7 @@ export default function Calendar({ eventInfo }) {
           transition: background-color 0.2s, border-color 0.2s;
         }
         
-        .fc .fc-event:hover {
+        .fc .fc-event:not(.milestone-contest):hover {
           background-color: var(--border) !important;
           border-color: var(--subtle-foreground) !important;
           cursor: pointer;
