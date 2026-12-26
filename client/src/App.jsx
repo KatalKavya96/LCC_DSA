@@ -250,7 +250,7 @@ function App() {
           <Route path="bookmarks" element={<Bookmarks />} />
           <Route path="assignments" element={<Practice tab="assignments" />} />
           <Route path="juspay-oa" element={<Assignments section="juspay-oa" />} />
-          <Route path="calendar" element={<Contest />} />
+          <Route path="calendar" element={<Contest withMilestones />} />
           <Route path="milestones" element={<Progress tab="milestones" />} />
           <Route path="scores" element={<Progress tab="scores" />} />
           <Route path="scores/:eventId" element={<Progress tab="scores" />} />

@@ -13,6 +13,26 @@ const blinkStyle = (
   `}</style>
 );
 
+const ROW = "flex flex-col py-5 gap-2.5";
+
+// A day of milestone contests. Nothing to open, so it isn't a link.
+export function MilestoneContestCard({ heldAt, hasStartTime, names }) {
+  return (
+    <div className={ROW}>
+      <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-muted-foreground">
+        <span className="size-2.5 shrink-0 rounded-full bg-[#0673f9]" />
+        <span>{indiaDay(heldAt).split("-").reverse().join("-")}</span>
+        <span>{hasStartTime ? indiaTime(heldAt) : "Time to be announced"}</span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {names.map((name) => (
+          <span key={name} className="rounded-md bg-[#0673f9] px-2 py-0.5 text-sm font-semibold text-white">{name}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ContestCard({ start, end, host, event, href }) {
   const startDay = indiaDay(start);
   const endDay = indiaDay(end);
@@ -24,7 +44,7 @@ function ContestCard({ start, end, host, event, href }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="flex flex-col py-5 gap-2.5 transition-colors cursor-pointer group"
+      className={`${ROW} transition-colors cursor-pointer group`}
     >
       <div className="flex flex-wrap items-center text-muted-foreground text-sm font-medium gap-3">
         <div className="flex items-center gap-3">

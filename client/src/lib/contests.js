@@ -37,3 +37,18 @@ export function contestLine({ heldAt, hasStartTime, passMark }) {
   const when = heldAt ? [weekday, hasStartTime && indiaTime(heldAt)].filter(Boolean).join(", ") : "Date to be announced";
   return passMark == null ? when : `${when} · Pass mark ${passMark}%`;
 }
+
+// Milestone contests as the calendar shows them: one entry for everything held
+// at the same time, so a day with M1 and M2 reads as one contest day.
+export function calendarEntries(events) {
+  const entries = new Map();
+  for (const event of events) {
+    const { heldAt, hasStartTime = false } = event;
+    const key = `${heldAt}:${hasStartTime}`;
+    if (!entries.has(key)) entries.set(key, { heldAt, hasStartTime, names: [] });
+    const { names } = entries.get(key);
+    const name = contestName(event);
+    if (!names.includes(name)) names.push(name);
+  }
+  return [...entries.values()];
+}

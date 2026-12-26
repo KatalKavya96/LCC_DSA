@@ -83,6 +83,22 @@ export const getMyHome = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, data, "Your home page"));
 });
 
+// Every milestone contest and mock with a date, for the calendar. It is the same
+// list for every student. An OA mock belongs to no milestone, so it stays out.
+export const getCalendar = asyncHandler(async (req, res) => {
+  const [levels, events] = await Promise.all([
+    getMilestoneLevels(),
+    MilestoneEvent.find({ level: { $ne: null }, heldAt: { $ne: null } })
+      .select("level kind heldAt hasStartTime")
+      .sort({ heldAt: 1, level: 1, kind: 1 })
+      .lean(),
+  ]);
+  const labelOf = ({ level, kind }) =>
+    levels.find((l) => l.level === level)?.criteria.find((c) => c.type === "event_score" && c.eventKind === kind)?.label;
+  const data = events.map((event) => ({ ...event, label: labelOf(event) }));
+  return res.status(200).json(new ApiResponse(200, data, "Milestone contests"));
+});
+
 export const submitNextLevel = asyncHandler(async (req, res) => {
   const evaluation = await evaluateUserMilestones(req.user._id);
   if (!evaluation.leetcode.verified) {
