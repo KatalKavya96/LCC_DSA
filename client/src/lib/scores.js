@@ -71,3 +71,7 @@ export function latestScored(events) {
   const scored = events.filter((e) => e.score != null);
   return scored.sort((a, b) => new Date(b.heldAt ?? 0) - new Date(a.heldAt ?? 0))[0] ?? events[0];
 }
+
+// Cut, not rounded, so 69.96 never reads as a 70 pass. Averages arrive with
+// two decimals.
+export const short = (percent) => Math.floor(percent * 10 + 1e-6) / 10;

@@ -66,13 +66,11 @@ const VIDEOS = {
       if (film.phone) await film.scrollTo("text=Tara Bose", 1200); // the filters fill a phone's screen
       await film.hold(1300);
       if (film.phone) await film.scrollTo(null, 900);
-      await film.visit("/workspace/profile/aarav-mehta", "text=Milestone scores");
+      await film.visit("/workspace/profile/aarav-mehta", "text=of 5 earned");
       await film.hold(900);
-      if (film.phone) await film.scrollTo("text=Milestone scores", 1000);
-      await film.click("[aria-label='Milestone'] button:has-text('M3')", "h3:has-text('Milestone 3'), p:has-text('Milestone 3')");
+      if (film.phone) await film.scrollTo("text=of 5 earned", 1000);
+      await film.click("button[aria-label^='Milestone 3']", "[role='tooltip']");
       await film.hold(1600);
-      await film.scrollTo("text=Milestones earned", 1700);
-      await film.hold(700);
       await film.scrollTo("text=Submissions", 1500);
       await film.hold(1100);
       await film.scrollTo(null, 1300);

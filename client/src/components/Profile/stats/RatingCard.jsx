@@ -17,37 +17,43 @@ function axisTicks(history) {
   return ticks;
 }
 
-// The heading shows the contest under the pointer, or the latest one.
-export default function RatingCard({ ratings }) {
+// One platform's rating, and the numbers behind it. The heading shows the
+// contest under the pointer, or the latest one.
+export default function RatingCard({ rankings }) {
   const [platform, setPlatform] = useState(null);
   const [hovered, setHovered] = useState(null);
-  const current = ratings.find(({ key }) => key === platform) || ratings[0];
-  if (!current) {
-    return (
-      <Card title="Rating">
-        <p className="text-sm text-subtle-foreground">The graph appears after two rated contests.</p>
-      </Card>
-    );
-  }
-  const { key, history } = current;
-  const ticks = axisTicks(history);
+  const current = rankings.find((r) => r.key === platform)
+    || rankings.find((r) => r.history.length > 1)
+    || rankings.find((r) => r.rating)
+    || rankings[0];
+  if (!current) return <Card title="Rating"><p className="text-sm text-subtle-foreground">No contests yet.</p></Card>;
+
+  const { key, history, rating, peak, title, contests, facts } = current;
+  const hasGraph = history.length > 1;
+  const ticks = hasGraph ? axisTicks(history) : [];
   const contest = history[hovered] || history.at(-1);
+  const more = [...(peak ? [["Best", peak]] : []), ["Contests", contests], ...facts];
 
   return (
-    <Card>
+    <Card className="flex flex-col">
       <div className="mb-4 flex flex-wrap items-start gap-x-8 gap-y-3">
         <div>
           <h2 className="text-sm font-medium text-muted-foreground">Rating</h2>
-          <p className="text-2xl font-bold">{contest.rating}</p>
+          <p className="text-2xl font-bold">{contest?.rating ?? rating ?? "-"}</p>
+          {title && <p className="text-xs text-brand">{title}</p>}
         </div>
         <div className="min-w-0 flex-1 text-sm">
-          <p className="text-muted-foreground">{day(contest.startTime)}</p>
-          <p className="truncate font-semibold">{contest.title}</p>
-          {contest.ranking && <p className="text-xs text-subtle-foreground">Rank {contest.ranking.toLocaleString()}</p>}
+          {contest && (
+            <>
+              <p className="text-muted-foreground">{day(contest.startTime)}</p>
+              <p className="truncate font-semibold">{contest.title}</p>
+              {contest.ranking && <p className="text-xs text-subtle-foreground">Rank {contest.ranking.toLocaleString()}</p>}
+            </>
+          )}
         </div>
-        {ratings.length > 1 && (
+        {rankings.length > 1 && (
           <div className="flex gap-1">
-            {ratings.map((r) => (
+            {rankings.map((r) => (
               <button
                 key={r.key}
                 aria-pressed={r.key === key}
@@ -62,7 +68,8 @@ export default function RatingCard({ ratings }) {
           </div>
         )}
       </div>
-      <div className="h-52">
+      {!hasGraph && <p className="text-sm text-subtle-foreground">The graph appears after two rated contests.</p>}
+      {hasGraph && <div className="h-40">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={history}
@@ -88,7 +95,12 @@ export default function RatingCard({ ratings }) {
             <Area type="monotone" dataKey="rating" stroke="var(--brand)" strokeWidth={2} fill="url(#rating-fill)" isAnimationActive={false} />
           </AreaChart>
         </ResponsiveContainer>
-      </div>
+      </div>}
+      <dl className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-4 text-sm text-muted-foreground">
+        {more.map(([label, value]) => (
+          <div key={label} className="flex gap-1.5"><dt>{label}</dt><dd className="font-bold text-foreground">{value}</dd></div>
+        ))}
+      </dl>
     </Card>
   );
 }
