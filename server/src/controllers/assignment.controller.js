@@ -5,10 +5,10 @@ import { findProblem } from "../config/assignments.js";
 import { fetchRecentLeetcodeAccepted } from "../services/leetcode.service.js";
 import {
   assignmentReport,
-  recordLeetcodeSolves,
   setSelfReported,
   studentAssignments,
 } from "../services/assignment.service.js";
+import { recordLeetcodeSolves } from "../services/leetcodeSolves.service.js";
 import { setRevision, studentToday } from "../services/today.service.js";
 
 const leetcodeAccount = (user) => user.connectedPlatforms?.find((p) => p.platform === "leetcode");
@@ -49,12 +49,12 @@ export const checkLeetcode = asyncHandler(async (req, res) => {
   const account = leetcodeAccount(req.user);
   if (!account?.isVerified) throw new ApiError(403, "Verify your LeetCode account in your profile first.");
   const submissions = await fetchRecentLeetcodeAccepted(account.username, 20);
-  const confirmed = await recordLeetcodeSolves(
+  const { assignments, interview150 } = await recordLeetcodeSolves(
     req.user._id,
     account.username,
     submissions.map((s) => ({ titleSlug: s.titleSlug, solvedAt: new Date(Number(s.timestamp) * 1000) })),
   );
-  return res.status(200).json(new ApiResponse(200, { confirmed }, "LeetCode checked"));
+  return res.status(200).json(new ApiResponse(200, { confirmed: assignments, interview150 }, "LeetCode checked"));
 });
 
 export const getAssignmentReport = asyncHandler(async (req, res) => {

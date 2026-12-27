@@ -4,7 +4,7 @@ import { fetchLeetcodeRawData } from "./leetcode.service.js";
 import { transformLeetcodeResponse } from "../transformers/leetcode.transformer.js";
 import { transformCodeforcesResponse } from "../transformers/codeforces.transformer.js";
 
-import { recordLeetcodeSolves } from "./assignment.service.js";
+import { recordLeetcodeSolves } from "./leetcodeSolves.service.js";
 import { badgeRank } from "../config/contestBadges.js";
 import { sameHandle } from "../utils/handles.js";
 import { isBusy } from "../utils/lane.js";

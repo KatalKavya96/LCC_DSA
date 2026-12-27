@@ -2,7 +2,6 @@ import { User } from "../models/user.models.js";
 import { AssignmentProgress } from "../models/assignmentProgress.models.js";
 import { RosterEntry } from "../models/roster.models.js";
 import { ASSIGNMENT_TYPES, assignments, findProblem, requiredKeys } from "../config/assignments.js";
-import { sameHandle } from "../utils/handles.js";
 import { addSubmission } from "./revision.js";
 
 const requiredDirect = [...requiredKeys].filter((key) => findProblem(key).priority === "direct");
@@ -60,20 +59,16 @@ export async function setSelfReported(userId, key, completed) {
   return { completed: Boolean(entry), verified: Boolean(entry?.verified) };
 }
 
-// Confirms assignment problems found among a LeetCode account's recent accepted
-// submissions: [{ titleSlug, solvedAt }]. Only a verified account counts, so
-// typing in a friend's username confirms nothing. Solving one again when its
-// revision is due marks that done. Returns how many problems changed.
-export async function recordLeetcodeSolves(userId, username, submissions) {
+// Confirms assignment problems among accepted LeetCode submissions:
+// [{ titleSlug, solvedAt }]. The caller checks that the account is the student's
+// (services/leetcodeSolves.service.js). Solving one again when its revision is
+// due marks that done. Returns how many problems changed.
+export async function confirmAssignments(userId, submissions) {
   const found = submissions
     .map(({ titleSlug, solvedAt }) => ({ key: `lc-${titleSlug}`, solvedAt }))
     .filter(({ key }) => findProblem(key))
     .sort((a, b) => a.solvedAt - b.solvedAt);
   if (!found.length) return 0;
-
-  const user = await User.findById(userId).select("connectedPlatforms").lean();
-  const account = user?.connectedPlatforms?.find((p) => p.platform === "leetcode");
-  if (!account?.isVerified || !sameHandle(account.username, username)) return 0;
 
   const solved = await solvedBy(userId);
   const updated = { ...solved };

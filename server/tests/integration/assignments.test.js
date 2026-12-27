@@ -12,6 +12,9 @@ const { syncPlatform } = await import("../../src/services/profileSync.service.js
 const { assignments, requiredKeys } = await import("../../src/config/assignments.js");
 const { AssignmentProgress } = await import("../../src/models/assignmentProgress.models.js");
 const { PlatformProfile } = await import("../../src/models/user.models.js");
+const { Sheet } = await import("../../src/models/sheet.models.js");
+const { SheetQuestion } = await import("../../src/models/sheetQuestion.models.js");
+const { evaluateUserMilestones } = await import("../../src/services/milestone.service.js");
 const { connectTestDb, resetDb, disconnectTestDb, createUser, loginAs } = await import("../helpers.js");
 
 beforeAll(() => connectTestDb("assignments"));
@@ -89,7 +92,7 @@ describe("assignment progress", () => {
       { id: "2", titleSlug: "two-sum", timestamp: "1766600000" },
     ]);
     const check = await agent.post(`${API}/check`);
-    expect(check.body.data).toEqual({ confirmed: 1 });
+    expect(check.body.data).toEqual({ confirmed: 1, interview150: 0 });
     expect(fetchRecentLeetcodeAccepted).toHaveBeenCalledWith("Asha_LC", 20);
     for (const completed of [false, true]) {
       const res = await agent.put(`${API}/problems/${LC}`).send({ completed });
@@ -122,6 +125,61 @@ describe("assignment progress", () => {
     const { students } = (await admin.get("/api/v1/admin/assignments")).body.data;
     expect(students.map((s) => [s.name, s.all.done, s.direct.done])).toEqual([["Behind", 0, 0], ["Ahead", 1, 1]]);
     expect(students[1].assignments["dsa-space-6"]).toEqual({ done: 1, verified: 0, total: 6 });
+  });
+});
+
+describe("Interview 150", () => {
+  const SLUG = "leetcode-top-interview-150";
+  let sheet;
+  beforeEach(async () => {
+    sheet = await Sheet.create({ name: "Interview 150", slug: SLUG, totalQuestions: 3 });
+    const topicId = sheet._id;
+    await SheetQuestion.create(["two-sum", "3sum", "candy"].map((slug, order) => ({
+      sheetId: sheet._id, topicId, title: slug, difficulty: "easy", order, links: { leetcode: `https://leetcode.com/problems/${slug}/` },
+    })));
+  });
+  const sync = (user, slugs, username = "asha_lc") => syncPlatform({
+    userId: user._id, platform: "leetcode", username, fetchRaw: async () => ({}),
+    transform: () => ({
+      peakRating: null, stats: { totalQuestions: 9 },
+      recentAcSubmissions: slugs.map((titleSlug, i) => ({ id: String(i), titleSlug, solvedAt: new Date(1766600000000 + i) })),
+    }),
+  });
+  const solved = async (agent) => (await agent.get("/api/v1/sheets")).body.data.find((s) => s.slug === SLUG).solvedCount;
+
+  it("ticks solves at each sync, keeps older ones and counts them for Milestone 3", async () => {
+    const user = await student();
+    const agent = await loginAs(app, user);
+    await sync(user, ["two-sum", "two-sum", "contiguous-array", "not-on-the-sheet"]);
+    expect(await solved(agent)).toBe(1);
+    await sync(user, ["3sum"]); // two-sum is no longer among the last 20
+    expect(await solved(agent)).toBe(2);
+    const { levels } = await evaluateUserMilestones(user._id);
+    expect(levels[2].criteria.find((c) => c.type === "sheet_complete")).toMatchObject({ current: 2, target: 3, met: false });
+  });
+
+  it("keeps a student's own ticks and bookmarks", async () => {
+    const user = await student();
+    const agent = await loginAs(app, user);
+    const [own, starred] = await SheetQuestion.find().sort({ order: 1 }).lean();
+    await agent.patch(`/api/v1/sheets/${sheet._id}/questions/${own._id}/toggle`);
+    await agent.patch(`/api/v1/sheets/${sheet._id}/questions/${starred._id}/bookmark`);
+    fetchRecentLeetcodeAccepted.mockResolvedValueOnce([
+      { id: "1", titleSlug: "two-sum", timestamp: "1766600000" },
+      { id: "2", titleSlug: "3sum", timestamp: "1766600000" },
+    ]);
+    expect((await agent.post(`${API}/check`)).body.data).toEqual({ confirmed: 0, interview150: 1 });
+    expect(await solved(agent)).toBe(2);
+    expect((await agent.get("/api/v1/sheets/bookmarks")).body.data[0].questions).toMatchObject([{ title: "3sum", completed: true }]);
+  });
+
+  it("ticks nothing from an unverified or different account", async () => {
+    const unverified = await student(false);
+    await sync(unverified, ["two-sum"]);
+    expect(await solved(await loginAs(app, unverified))).toBe(0);
+    const other = await createUser({ connectedPlatforms: [{ platform: "leetcode", username: "Ravi_LC", isVerified: true }] });
+    await sync(other, ["two-sum"], "someone_else");
+    expect(await solved(await loginAs(app, other))).toBe(0);
   });
 });
 
@@ -174,8 +232,8 @@ describe("do this today", () => {
     expect((await today(agent)).problems[2]).toMatchObject({ key: LC, done: false });
     const again = [{ id: "3", titleSlug: "contiguous-array", timestamp: String(Math.floor(Date.now() / 1000)) }];
     fetchRecentLeetcodeAccepted.mockResolvedValueOnce(again).mockResolvedValueOnce(again);
-    expect((await agent.post(`${API}/check`)).body.data).toEqual({ confirmed: 1 });
+    expect((await agent.post(`${API}/check`)).body.data).toEqual({ confirmed: 1, interview150: 0 });
     expect((await today(agent)).problems[2]).toMatchObject({ key: LC, done: true });
-    expect((await agent.post(`${API}/check`)).body.data).toEqual({ confirmed: 0 });
+    expect((await agent.post(`${API}/check`)).body.data).toEqual({ confirmed: 0, interview150: 0 });
   });
 });
