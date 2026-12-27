@@ -3,11 +3,11 @@
 // problems a student has solved under each tag. When a new session brings a new
 // pattern, add it here; a unit test fails until it is.
 const TOPICS = [
-  { name: "Graphs", tags: ["Graph", "Graph Theory"], patterns: ["Graphs", "One-exit graphs", "Shortest paths (Dijkstra)"] },
+  { name: "Graphs", tags: ["Graph", "Graph Theory"], patterns: ["Graphs", "One-exit graphs", "Shortest paths (Dijkstra)", "BFS over lock states", "Topological order + DP"] },
   { name: "Trees", tags: ["Tree", "Binary Tree"], patterns: [
     "Trees", "Tree DFS carrying state", "Tree DFS (return up)", "Tree path queries", "Tree DP", "Rerooting DP", "Euler tour + Fenwick tree",
   ] },
-  { name: "Binary search", tags: ["Binary Search"], patterns: ["Binary search on the answer", "Design + binary search"] },
+  { name: "Binary search", tags: ["Binary Search"], patterns: ["Binary search on the answer", "Design + binary search", "Binary search on the answer + backtracking"] },
   { name: "Prefix sums", tags: ["Prefix Sum"], patterns: ["Prefix sums", "Prefix sums + hash map", "Prefix sums with remainders"] },
   { name: "Sliding window", tags: ["Sliding Window"], patterns: [
     "Sort + sliding window", "Sliding window (two pointers)", "Window: at most K minus at most K-1",
@@ -15,7 +15,7 @@ const TOPICS = [
   { name: "Dynamic programming", tags: ["Dynamic Programming"], patterns: ["Dynamic programming", "Dynamic programming (0/1 knapsack)"] },
   { name: "Strings", tags: ["String"], patterns: ["Strings, greedy"] },
   { name: "Grids", tags: ["Matrix"], patterns: ["Grids"] },
-  { name: "Math", tags: ["Math"], patterns: ["Game theory, parity", "Number theory (GCD)"] },
+  { name: "Math", tags: ["Math"], patterns: ["Game theory, parity", "Number theory (GCD)", "Largest vs the rest (parity)"] },
   { name: "Design", tags: ["Design"], patterns: ["Implementation / design"] },
 ];
 
