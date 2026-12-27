@@ -2,7 +2,7 @@ import SheetBack from "./SheetBack";
 import PageHeader from "../../PageHeader";
 import SheetLoading from "./SheetLoading";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Play, Star } from "lucide-react";
+import { ChevronDown, Play, RefreshCw, Star } from "lucide-react";
 import { useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
@@ -10,6 +10,7 @@ import {
   toggleBookmarkQuestion,
   toggleSheetQuestion,
 } from "../../../api/sheets.api";
+import { checkLeetcodeSolves } from "../../../api/assignments.api";
 import QuestionCompletionCheckbox from "./QuestionCompletionCheckbox";
 
 const resourceLabels = {
@@ -119,6 +120,48 @@ function PracticePart({ part, parentLabel, onChange }) {
   );
 }
 
+const INTERVIEW_150 = "leetcode-top-interview-150";
+
+// LeetCode shows other sites only an account's last 20 accepted submissions, so
+// anything older has to be ticked by the student.
+function LeetcodeCheck({ onFound }) {
+  const [checking, setChecking] = useState(false);
+
+  async function check() {
+    setChecking(true);
+    try {
+      const { interview150 } = await checkLeetcodeSolves();
+      if (interview150) await onFound();
+      toast.success(interview150
+        ? `${interview150} more ${interview150 === 1 ? "problem" : "problems"} ticked from LeetCode`
+        : "Nothing new in your last 20 accepted submissions");
+    } catch (error) {
+      const { status, data } = error.response ?? {};
+      toast.error(status < 500 && data?.message ? data.message : "LeetCode isn't answering. Try again shortly.");
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  return (
+    <div className="panel mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-sm text-muted-foreground">
+      <p className="max-w-xl">
+        With a verified LeetCode account, new solves are ticked for you from your last 20 accepted
+        submissions. LeetCode doesn't share older ones, so tick those yourself.
+      </p>
+      <button
+        type="button"
+        onClick={check}
+        disabled={checking}
+        className={`inline-flex items-center gap-2 rounded font-semibold text-brand hover:underline disabled:opacity-60 ${focusClass}`}
+      >
+        <RefreshCw size={15} className={checking ? "animate-spin" : ""} aria-hidden="true" />
+        {checking ? "Checking..." : "Check my LeetCode"}
+      </button>
+    </div>
+  );
+}
+
 function buildParts(topics) {
   const childrenByParent = new Map();
   for (const topic of topics) {
@@ -204,6 +247,9 @@ function SheetContent({ slug }) {
           </span>
         }
       />
+      {slug === INTERVIEW_150 && (
+        <LeetcodeCheck onFound={() => getSheetBySlug(slug).then(({ data }) => setData(data))} />
+      )}
       <div className="panel mt-8 divide-y divide-border py-2">
       {parts.map((part) => <PracticePart
         key={part._id}
