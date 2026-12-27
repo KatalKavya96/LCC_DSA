@@ -45,6 +45,13 @@ const PROBLEMS = [
   onLeetcode(834, "sum-of-distances-in-tree", "Sum of Distances in Tree", "practice", "hard", "Rerooting DP"),
   onLeetcode(974, "subarray-sums-divisible-by-k", "Subarray Sums Divisible by K", "practice", "medium", "Prefix sums with remainders"),
   onLeetcode(992, "subarrays-with-k-different-integers", "Subarrays with K Different Integers", "practice", "hard", "Window: at most K minus at most K-1"),
+  onLeetcode(31, "next-permutation", "Next Permutation", "practice", "medium", "Strings, greedy"),
+  onLeetcode(1953, "maximum-number-of-weeks-for-which-you-can-work", "Maximum Number of Weeks for Which You Can Work", "variation", "medium", "Largest vs the rest (parity)"),
+  onLeetcode(1482, "minimum-number-of-days-to-make-m-bouquets", "Minimum Number of Days to Make m Bouquets", "variation", "medium", "Binary search on the answer"),
+  onLeetcode(1723, "find-minimum-time-to-finish-all-jobs", "Find Minimum Time to Finish All Jobs", "variation", "hard", "Binary search on the answer + backtracking"),
+  onLeetcode(752, "open-the-lock", "Open the Lock", "direct", "medium", "BFS over lock states"),
+  onLeetcode(1857, "largest-color-value-in-a-directed-graph", "Largest Color Value in a Directed Graph", "variation", "hard", "Topological order + DP"),
+  onLeetcode(1993, "operations-on-tree", "Operations on Tree", "variation", "medium", "Implementation / design"),
 
   onPortal("0alal6v84fqd", "UPI Payment Rush", "variation", "medium", "Binary search on the answer", lc(2187, "minimum-time-to-complete-trips")),
   onPortal("2bdh1d1wzgco", "Nearest Meeting Cell", "direct", "medium", "One-exit graphs", lc(2359, "find-closest-node-to-given-two-nodes")),
@@ -61,10 +68,10 @@ const PROBLEMS = [
   onPortal("9q60kmqfqffk", "Network Technician's Mission", "direct", "medium", "Tree DFS carrying state", cf(580, "C")),
   onPortal("iw6577y6lcog", "Maximum Weight Node", "direct", "easy", "One-exit graphs", lc(2374, "node-with-highest-edge-score")),
   onPortal("912s7ut5iwxu", "Data Server Storage Consolidation", "direct", "medium", "Sort + sliding window", lc(2009, "minimum-number-of-operations-to-make-array-continuous")),
-  onPortal("sisfbk7o4adi", "Battery Game", "direct", "medium", "Game theory, parity"),
+  onPortal("sisfbk7o4adi", "Battery Game", "direct", "medium", "Game theory, parity", cf(1396, "B")),
   onPortal("loczzlotl2ro", "Stable Signal Offsets", "direct", "medium", "Number theory (GCD)", cf(1295, "D")),
   onPortal("zfuk49ryu1rs", "Lexicographically Smallest Greater String", "direct", "medium", "Strings, greedy", cf(940, "C")),
-  onPortal("p4nhb6k3ccpa", "Garden Irrigation Management", "direct", "medium", "Binary search on the answer"),
+  onPortal("p4nhb6k3ccpa", "Garden Irrigation Management", "direct", "medium", "Binary search on the answer", cf(1985, "F")),
   onPortal("h4g13ar2c5ly", "Offline Cache Planning", "direct", "medium", "Dynamic programming (0/1 knapsack)", lc(416, "partition-equal-subset-sum")),
   onPortal("99xi46cwlm37", "Largest Sum Cycle", "direct", "medium", "One-exit graphs", lc(2360, "longest-cycle-in-a-graph")),
   onPortal("l96gkpiruwk4", "Smart City Traffic Toll System", "direct", "hard", "Tree path queries", cf(696, "A")),
@@ -116,15 +123,19 @@ const ASSIGNMENTS = [
   { slug: "dsa-space-6", title: "DSA Space 6", tracker: "Day 7", date: "2026-12-25", problems: [
     "lc-maximum-depth-of-binary-tree", "lc-time-needed-to-inform-all-employees", "nst-9q60kmqfqffk", "lc-minimum-time-to-collect-all-apples-in-a-tree", "lc-frequency-of-the-most-frequent-element", "lc-contiguous-array",
   ] },
+  { slug: "dsa-space-7", title: "DSA Space 7", tracker: "Day 8", date: "2026-12-26", problems: [
+    "nst-zfuk49ryu1rs", "nst-sisfbk7o4adi", "nst-p4nhb6k3ccpa", "nst-99xi46cwlm37",
+    "lc-next-permutation", "lc-maximum-number-of-weeks-for-which-you-can-work", "lc-minimum-number-of-days-to-make-m-bouquets",
+  ] },
   { slug: "juspay-oa-set", section: "juspay-oa", title: "Juspay OA Problem Set", tracker: "Portal problem sets", date: null, portalTotal: 21, problems: [
-    "nst-iw6577y6lcog", "nst-912s7ut5iwxu", "nst-sisfbk7o4adi", "nst-loczzlotl2ro", "nst-zfuk49ryu1rs",
-    "nst-p4nhb6k3ccpa", "nst-h4g13ar2c5ly", "nst-99xi46cwlm37", "nst-l96gkpiruwk4", "nst-8mjmrm74opr9",
+    "nst-iw6577y6lcog", "nst-912s7ut5iwxu", "nst-loczzlotl2ro", "nst-h4g13ar2c5ly", "nst-l96gkpiruwk4", "nst-8mjmrm74opr9",
   ] },
   { slug: "juspay-hackathon-set", section: "juspay-oa", title: "Juspay Hackathon Set", tracker: "Portal problem sets", date: null, problems: [
     "nst-o1s5coni66wn", "nst-ud4vh43mgcsq", "nst-53tjso726pvm",
   ] },
   { slug: "advanced", section: "advanced", title: "Advanced problems", tracker: "Advanced problems", date: null, optional: true, problems: [
     "lc-sum-of-distances-in-tree", "lc-subarray-sums-divisible-by-k", "lc-subarrays-with-k-different-integers",
+    "lc-open-the-lock", "lc-find-minimum-time-to-finish-all-jobs", "lc-largest-color-value-in-a-directed-graph", "lc-operations-on-tree",
   ] },
 ];
 
