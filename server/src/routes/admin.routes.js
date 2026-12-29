@@ -9,6 +9,7 @@ import {
   listAudit,
   exportStudents,
   listNotJoined,
+  listByMilestone,
   listNeedsHelp,
   getDropOff,
   getListAccess,
@@ -38,6 +39,7 @@ router.get("/students/export", exportStudents);
 router.get("/students/not-joined", listNotJoined);
 router.get("/students/needs-help", listNeedsHelp);
 router.get("/students/drop-off", getDropOff);
+router.get("/students/by-milestone", listByMilestone);
 router.get("/students/:id", getStudent);
 router.put("/students/:id/leetcode", setStudentLeetcode);
 router.get("/report", getReport);

@@ -221,7 +221,7 @@ The Community page shows the pod leaderboard: everyone with an account, admins i
 
 ## LCC Admin and LCC Faculty tags
 
-Accounts with the admin role carry an "LCC Admin" tag beside their name on the leaderboard, profiles and rooms, so students can see who runs LCC DSA. The tag follows the role set with `npm run set-role`; there is no profile setting for it. `npm run set-role -- <email> faculty` gives the same admin access with the tag "LCC Faculty" instead.
+Accounts with the admin role carry an "LCC Admin" tag beside their name on the leaderboard, profiles and rooms, so students can see who runs LCC DSA. The tag follows the role set with `npm run set-role`; there is no profile setting for it. `npm run set-role -- <email> faculty` gives the same admin access with the tag "LCC Faculty" instead. Faculty aren't students: they are left out of the leaderboard, have no milestones or marks, and can leave LeetCode empty. Their Home lists the students in each milestone (`FacultyHome.jsx`).
 
 ## Contest calendar and resources
 

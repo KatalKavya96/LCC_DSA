@@ -1,11 +1,11 @@
 import { useContext, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Settings, ShieldCheck, Target } from "lucide-react";
+import { ChevronLeft, ChevronRight, Settings, Target } from "lucide-react";
 import EventRing from "../../components/EventRing";
 import { UserContext } from "../../context/UserContext";
 import { JUSPAY_PATH, driveIsOver, markOpenedToday, openedToday } from "../../lib/juspay";
 import { cn } from "../../lib/utils";
-import { isLit, navItems } from "./navItems";
+import { adminItem, isLit, navItems } from "./navItems";
 
 function Item({ icon: Icon, label, to, lit = false, collapsed, className }) {
   return (
@@ -31,7 +31,7 @@ export default function WorkspaceSidebar({ collapsed, setCollapsed }) {
   const onJuspay = pathname === JUSPAY_PATH;
   useEffect(() => { if (onJuspay) markOpenedToday(); }, [onJuspay]);
 
-  const [home, ...others] = navItems(user?.username);
+  const [home, ...others] = navItems(user);
   const item = (entry) => <Item key={entry.label} {...entry} lit={isLit(entry, pathname)} collapsed={collapsed} />;
 
   return (
@@ -44,7 +44,7 @@ export default function WorkspaceSidebar({ collapsed, setCollapsed }) {
       <nav aria-label="Workspace" className="flex-1 space-y-1 overflow-y-auto px-3 py-8">
         {item(home)}
         {/* Golden until the drive is over. After that it is a tab in Practice. */}
-        {!driveIsOver() && (
+        {!driveIsOver() && !user?.isFaculty && (
           <EventRing moving={!onJuspay && !openedToday()}>
             <div className="rounded-[calc(var(--radius-xl)-2px)] bg-background">
               <Item icon={Target} label="Juspay OA" to={JUSPAY_PATH} lit={onJuspay} collapsed={collapsed} />
@@ -52,7 +52,7 @@ export default function WorkspaceSidebar({ collapsed, setCollapsed }) {
           </EventRing>
         )}
         {others.map(item)}
-        {user?.role === "admin" && <Item icon={ShieldCheck} label="Admin" to="/workspace/admin" lit={pathname === "/workspace/admin"} collapsed={collapsed} />}
+        {user?.role === "admin" && item(adminItem)}
       </nav>
 
       <div className="space-y-1 p-3">

@@ -78,7 +78,7 @@ describe("contest dates", () => {
 });
 
 it("keeps one menu entry lit on every page that belongs to it", () => {
-  const lit = (path) => navItems("asha").filter((item) => isLit(item, path)).map((item) => item.label);
+  const lit = (path) => navItems({ username: "asha" }).filter((item) => isLit(item, path)).map((item) => item.label);
   expect(["/workspace", "/workspace/company-kit/google", "/workspace/assignments", "/workspace/scores/abc", "/workspace/community", "/workspace/profile/asha"].map(lit))
     .toEqual([["Home"], ["Practice"], ["Practice"], ["Progress"], ["Leaderboard"], ["Profile"]]);
   expect(lit("/workspace/profile/someone-else")).toEqual([]);

@@ -97,7 +97,7 @@ function ProfileSidebar({ userData, milestone, isOwner, selected, onSelect, isSy
         </h1>
         {userData.lccTag && <p className="mt-1.5 flex"><LccTag tag={userData.lccTag} /></p>}
         {milestone?.enrollmentNo && <p className="mt-1.5 text-sm text-muted-foreground" title="Only you and admins can see this">{milestone.enrollmentNo}</p>}
-        {studyYear(userData.graduationYear) && <p className="mt-1 text-sm text-muted-foreground">{studyYear(userData.graduationYear)}</p>}
+        {userData.lccTag !== "faculty" && studyYear(userData.graduationYear) && <p className="mt-1 text-sm text-muted-foreground">{studyYear(userData.graduationYear)}</p>}
         {badge && (
           <p className="mt-1 text-sm font-semibold" style={{ color: milestoneColor(badge.level) }} title="Verified by the DSA pod">
             {badge.name}

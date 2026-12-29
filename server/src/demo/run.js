@@ -98,6 +98,7 @@ LCC DSA is running at ${url}
 
   Student   demo.student@nst.rishihood.edu.in
   Admin     demo.admin@nst.rishihood.edu.in
+  Faculty   demo.faculty@nst.rishihood.edu.in
   Password  ${DEMO_PASSWORD}
 
 Sign in as the admin in a private window to use both at once.

@@ -111,14 +111,14 @@ function UserData() {
               <Field id="lastName" label="Last name">
                 <input {...field("lastName")} maxLength={100} />
               </Field>
-              <Field id="graduationYear" label="Batch">
+              {!user?.isFaculty && <Field id="graduationYear" label="Batch">
                 <select {...field("graduationYear")} required>
                   <option value="" disabled>Choose your batch</option>
                   {batchOptions(saved.graduationYear).map(({ value, label }) => (
                     <option key={value} value={value}>{label}</option>
                   ))}
                 </select>
-              </Field>
+              </Field>}
               <Field id="email" label="Email">
                 <input id="email" value={user?.email || ""} readOnly className={`${inputClass} cursor-not-allowed text-subtle-foreground`} />
               </Field>
@@ -130,7 +130,7 @@ function UserData() {
             </section>
 
             <section className="panel grid gap-6 sm:grid-cols-2">
-              <Field id="leetcodeusername" label="LeetCode username">
+              <Field id="leetcodeusername" label="LeetCode username" hint={user?.isFaculty && "(optional)"}>
                 <input {...field("leetcodeusername")} maxLength={30} />
               </Field>
               <Field id="codeforcesusername" label="Codeforces handle" hint="(optional)">

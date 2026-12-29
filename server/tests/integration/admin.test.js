@@ -119,3 +119,45 @@ describe("admin console API", () => {
     expect((await agent.get("/api/v1/admin/audit?action=$where")).body.data.entries.length).toBeGreaterThan(0);
   });
 });
+
+describe("faculty", () => {
+  const faculty = (extra = {}) => createUser({ role: "admin", isFaculty: true, onboardingCompletedAt: null, ...extra });
+
+  it("see every student under the milestone they reached, themselves and other faculty left out", async () => {
+    const m1 = await withLc("m1", true, { fullname: "Asha Rao" });
+    await MilestoneAward.create({ userId: m1._id, level: 1 });
+    const lead = await withLc("lead", true, { role: "admin" }); // a pod lead is a student too
+    for (const level of [1, 2]) await MilestoneAward.create({ userId: lead._id, level });
+    const none = await createUser();
+    await createUser({ isEmailVerified: false });
+    const agent = await loginAs(app, await faculty());
+
+    const { data } = (await agent.get("/api/v1/admin/students/by-milestone")).body;
+    expect(data.students.map((s) => [s.username, s.actual])).toEqual([[lead.username, 2], [m1.username, 1], [none.username, 0]]);
+    expect(data.listed).toBe(0);
+    expect((await agent.get("/api/v1/admin/overview")).status).toBe(200);
+    const student = await loginAs(app, none);
+    expect((await student.get("/api/v1/admin/students/by-milestone")).status).toBe(403);
+  });
+
+  it("aren't ranked and have no milestones", async () => {
+    const sir = await faculty();
+    const agent = await loginAs(app, sir);
+    const student = await createUser();
+    const board = (await (await loginAs(app, student)).get("/api/v1/leaderboard/pod")).body.data;
+    expect(board.entries.map((e) => e.username)).toEqual([student.username]);
+    expect((await agent.get("/api/v1/leaderboard/pod")).body.data.me).toBeNull();
+    expect((await agent.post("/api/v1/milestones/submit")).status).toBe(403);
+    expect((await agent.get(`/api/v1/milestones/user/${sir.username}`)).body.data).toEqual({ actual: 0, badge: null, awards: [] });
+    expect((await (await adminAgent()).post(`/api/v1/admin/milestones/students/${sir._id}/award`).send({ level: 1 })).status).toBe(409);
+  });
+
+  it("can add a LeetCode username and take it off again", async () => {
+    const sir = await faculty({ onboardingCompletedAt: new Date() });
+    const agent = await loginAs(app, sir);
+    const save = async (leetcodeusername) => (await agent.put("/api/v1/users/update-basic-info").send({ firstName: "Sir", graduationYear: "", leetcodeusername })).status;
+    expect(await save("some_handle")).toBe(200);
+    expect(await save("")).toBe(200);
+    expect((await User.findById(sir._id)).connectedPlatforms).toHaveLength(0);
+  });
+});

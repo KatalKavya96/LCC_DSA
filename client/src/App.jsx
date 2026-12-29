@@ -39,6 +39,8 @@ const Assignments = lazy(() => import("./pages/assignments/Assignments.jsx"));
 const AdminConsole = lazy(() => import("./pages/admin/AdminConsole.jsx"));
 const Practice = lazy(() => import("./pages/practice/Practice.jsx"));
 
+const FacultyHome = lazy(() => import("./pages/Workspace/FacultyHome.jsx"));
+
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
     <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-brand" />
@@ -84,6 +86,17 @@ const AdminRoute = ({ children }) => {
   const { user } = useContext(UserContext);
   if (user?.role !== "admin") return <Navigate to="/workspace" replace />;
   return children;
+};
+
+// Faculty have no milestones or marks of their own.
+const StudentRoute = ({ children }) => {
+  const { user } = useContext(UserContext);
+  return user?.isFaculty ? <Navigate to="/workspace" replace /> : children;
+};
+
+const HomePage = () => {
+  const { user } = useContext(UserContext);
+  return user?.isFaculty ? <FacultyHome /> : <WorkspaceHome />;
 };
 
 const PublicRoute = ({ children }) => {
@@ -228,7 +241,7 @@ function App() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<WorkspaceHome />} />
+          <Route index element={<HomePage />} />
           <Route path="sheets" element={<Practice tab="sheets" />} />
           <Route path="sheets/love-babbar-450" element={<LoveBabbarSheet />} />
           <Route
@@ -251,9 +264,9 @@ function App() {
           <Route path="assignments" element={<Practice tab="assignments" />} />
           <Route path="juspay-oa" element={<Assignments section="juspay-oa" />} />
           <Route path="calendar" element={<Contest withMilestones />} />
-          <Route path="milestones" element={<Progress tab="milestones" />} />
-          <Route path="scores" element={<Progress tab="scores" />} />
-          <Route path="scores/:eventId" element={<Progress tab="scores" />} />
+          <Route path="milestones" element={<StudentRoute><Progress tab="milestones" /></StudentRoute>} />
+          <Route path="scores" element={<StudentRoute><Progress tab="scores" /></StudentRoute>} />
+          <Route path="scores/:eventId" element={<StudentRoute><Progress tab="scores" /></StudentRoute>} />
           <Route path="resources" element={<Practice tab="resources" />} />
           <Route path="admin" element={<AdminRoute><AdminConsole /></AdminRoute>} />
         </Route>

@@ -10,6 +10,7 @@ export const setStudentLeetcode = async (id, body) => (await axiosInstance.put(`
 export const listNotJoined = () => get("admin/students/not-joined");
 export const listNeedsHelp = () => get("admin/students/needs-help");
 export const getDropOff = () => get("admin/students/drop-off");
+export const listByMilestone = () => get("admin/students/by-milestone");
 export const getListAccess = () => get("admin/access");
 export const setListAccess = async (on) => (await axiosInstance.put("admin/access", { on })).data.data;
 export const uploadRoster = async (students) => (await axiosInstance.put("admin/roster", { students })).data.data;

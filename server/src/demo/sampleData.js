@@ -136,6 +136,7 @@ export async function addSampleStudents() {
       });
 
     const admin = await account("Demo Admin", { role: "admin" });
+    await account("Demo Faculty", { role: "admin", isFaculty: true, onboardingCompletedAt: null });
     const contest = await MilestoneEvent.create({
       level: 1, kind: "contest", title: "M1 contest (sample)", heldAt: new Date(today() - 6 * DAY), maxScore: 100, createdBy: admin._id,
     });

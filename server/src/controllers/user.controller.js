@@ -139,8 +139,9 @@ const updateBasicInfo = asyncHandler(async (req, res) => {
       leetcode: leetcodeUsername !== undefined ? leetcodeUsername : leetcodeusername,
       codeforces: codeforcesUsername !== undefined ? codeforcesUsername : codeforcesusername,
     },
-    // Once onboarded, a student can change their LeetCode username but not remove it.
-    { leetcodeRequired: Boolean(user.onboardingCompletedAt) },
+    // Once onboarded, a student can change their LeetCode username but not
+    // remove it. For faculty it is always optional.
+    { leetcodeRequired: Boolean(user.onboardingCompletedAt) && !user.isFaculty },
   );
 
   await user.save({ validateBeforeSave: false });

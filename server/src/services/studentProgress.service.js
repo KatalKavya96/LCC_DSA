@@ -1,6 +1,7 @@
 import { PlatformProfile, User } from "../models/user.models.js";
 import { RosterEntry } from "../models/roster.models.js";
 import { evaluateManyMilestones, getMilestoneLevels, readyLevel } from "./milestone.service.js";
+import { onlyAllowed } from "./listAccess.service.js";
 import { toCsv } from "../utils/csv.js";
 
 // 2028 is the 2024-28 batch, the form the student list upload reads.
@@ -97,6 +98,21 @@ export async function progressRows(users) {
 
 export async function findStudents(match, { skip = 0, limit = 0 } = {}) {
   return User.find(match).select(PROGRESS_FIELDS).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).lean();
+}
+
+// Everyone on the leaderboard, with the milestone each has reached, for the
+// faculty home page: highest milestone first, then most questions solved.
+export async function milestoneList() {
+  const [users, listed] = await Promise.all([
+    onlyAllowed({ isEmailVerified: true, isFaculty: { $ne: true } }).then((match) => findStudents(match)),
+    RosterEntry.countDocuments(),
+  ]);
+  const students = (await progressRows(users))
+    .map(({ _id, username, fullname, enrollmentNo, graduationYear, leetcode, totalQuestions, peakRating, actual, readyFor, lastActiveAt }) => ({
+      _id, username, fullname, enrollmentNo, graduationYear, verified: Boolean(leetcode?.verified), totalQuestions, peakRating, actual, readyFor, lastActiveAt,
+    }))
+    .sort((a, b) => b.actual - a.actual || (b.totalQuestions ?? -1) - (a.totalQuestions ?? -1) || a.username.localeCompare(b.username));
+  return { students, listed };
 }
 
 // Ids of the matching students who can be passed right now. Only verified
