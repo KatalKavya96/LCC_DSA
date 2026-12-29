@@ -1,15 +1,5 @@
 import axiosInstance from "./axiosInstance";
 
-export const syncLeetCode = async () => {
-  const { data } = await axiosInstance.post("platforms/sync/leetcode");
-  return data;
-};
-
-export const syncCodeForces = async () => {
-  const { data } = await axiosInstance.post("platforms/sync/codeforces");
-  return data;
-};
-
 export const getUserLeetCodeStats = async (username, { cached } = {}) => {
   const url = username ? `platforms/leetcode/${username}` : "platforms/leetcode";
   const { data } = await axiosInstance.get(url, { params: { cached } });
@@ -34,8 +24,6 @@ export const syncAll = async (options) => {
   const { data } = await axiosInstance.post("/platforms/sync/all", options);
   return data;
 };
-
-
 
 export const startLeetcodeVerification = async () => {
   const { data } = await axiosInstance.post("platforms/verify/leetcode/start");

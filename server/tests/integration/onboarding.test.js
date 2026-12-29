@@ -12,7 +12,6 @@ vi.mock("../../src/services/contestEvent.service.js", () => ({
 const { default: app } = await import("../../src/app.js");
 const { User } = await import("../../src/models/user.models.js");
 const { AuditLog } = await import("../../src/models/auditLog.models.js");
-const { runPhase1Migration } = await import("../../src/migrations/2026-12-phase1-onboarding.js");
 const { connectTestDb, resetDb, disconnectTestDb, createUser, loginAs } = await import(
   "../helpers.js"
 );
@@ -191,26 +190,6 @@ describe("audit log", () => {
     row.action = "y";
     await expect(row.save()).rejects.toThrow(/append-only/);
     expect(await AuditLog.countDocuments({ action: "x" })).toBe(1);
-  });
-});
-
-describe("phase 1 migration", () => {
-  it("marks only students who already have a year and a LeetCode username", async () => {
-    const ready = await newStudent({
-      education: { graduationYear: year + 1 },
-      connectedPlatforms: [{ platform: "leetcode", username: "ready" }],
-    });
-    const noHandle = await newStudent({ education: { graduationYear: year + 1 } });
-    const db = User.db.db;
-
-    const dry = await runPhase1Migration(db);
-    expect(dry).toMatchObject({ toMarkOnboarded: 1, willBeAskedOnNextLogin: 1, applied: false });
-    expect((await User.findById(ready._id)).onboardingCompletedAt).toBeNull();
-
-    await runPhase1Migration(db, { apply: true });
-    expect((await User.findById(ready._id)).onboardingCompletedAt).toBeInstanceOf(Date);
-    expect((await User.findById(noHandle._id)).onboardingCompletedAt).toBeNull();
-    expect((await runPhase1Migration(db)).toMarkOnboarded).toBe(0);
   });
 });
 

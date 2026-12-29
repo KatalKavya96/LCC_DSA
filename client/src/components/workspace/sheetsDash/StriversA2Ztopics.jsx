@@ -4,7 +4,7 @@ import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import Typography from "@mui/material/Typography";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { ChevronDown } from "lucide-react";
 import Strivera2zQuestionRow from "./Strivera2zQuestionRow";
 
 function useSectionNavigation() {
@@ -38,7 +38,7 @@ function SubStepAccordion({ subStep, parentLabel }) {
     >
       <AccordionSummary
         ref={summary}
-        expandIcon={<ExpandMoreIcon sx={{ color: "var(--muted-foreground)" }} />}
+        expandIcon={<ChevronDown className="text-muted-foreground" />}
       >
         <Typography
           variant="caption"
@@ -81,7 +81,7 @@ function StriversA2Ztopics({ step }) {
     >
       <AccordionSummary
         ref={summary}
-        expandIcon={<ExpandMoreIcon sx={{ color: "var(--muted-foreground)" }} />}
+        expandIcon={<ChevronDown className="text-muted-foreground" />}
       >
         <Typography variant="h6" fontWeight={700} sx={{ color: "var(--muted-foreground)" }}>
           {step.code}

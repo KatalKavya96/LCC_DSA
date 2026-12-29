@@ -25,11 +25,6 @@ export const getRooms = async () => {
   return response.data;
 };
 
-export const deleteRoom = async (roomId) => {
-  const response = await axiosInstance.delete(`/rooms/${roomId}`);
-  return response.data;
-};
-
 export const getRoomContests = async (roomId, signal) =>
   (await axiosInstance.get(`/rooms/${roomId}/contests`, { signal })).data.data;
 

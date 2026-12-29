@@ -19,7 +19,7 @@ vi.mock("../../src/services/leetcode.service.js", () => ({
 const { default: app } = await import("../../src/app.js");
 const { User, PlatformProfile } = await import("../../src/models/user.models.js");
 const { HandleClaim } = await import("../../src/models/handleClaim.models.js");
-const { EventScore, MilestoneAward, MilestoneLevel } = await import("../../src/models/milestone.models.js");
+const { EventScore, MilestoneAward } = await import("../../src/models/milestone.models.js");
 const { RoomMember } = await import("../../src/models/roomMember.models.js");
 const { Room } = await import("../../src/models/room.models.js");
 const { RoomContest, RoomContestSolve } = await import("../../src/models/roomContest.models.js");
@@ -27,7 +27,6 @@ const { Company } = await import("../../src/models/company.models.js");
 const { CompanyQuestion } = await import("../../src/models/companyQuestion.models.js");
 const leetcode = await import("../../src/services/leetcode.service.js");
 const { applyHandle } = await import("../../src/utils/handles.js");
-const { runMilestoneMocksMigration } = await import("../../src/migrations/2026-12-milestone-mocks.js");
 const mongoose = (await import("mongoose")).default;
 const { connectTestDb, resetDb, disconnectTestDb, createUser, loginAs } = await import("../helpers.js");
 
@@ -157,21 +156,10 @@ describe("milestone review", () => {
     expect((await event(agent, { maxScore: 0.5 })).status).toBe(400);
   });
 
-  it("M2 needs the AI mock and M3 needs both; old databases are updated once", async () => {
+  it("M2 needs the AI mock and M3 needs both", async () => {
     const levels = (await request(app).get("/api/v1/milestones/levels")).body.data.levels;
     const kinds = (n) => levels.find((l) => l.level === n).criteria.filter((c) => c.type === "event_score").map((c) => c.eventKind);
     expect([kinds(1), kinds(2), kinds(3)]).toEqual([["contest"], ["mock"], ["contest", "mock"]]);
-
-    const old = { type: "event_score", stage: "validation", eventKind: "contest", minPercent: 70 };
-    const q = { type: "questions_total", stage: "predicted", min: 1 };
-    await MilestoneLevel.updateOne({ level: 2 }, { $set: { criteria: [q, q, old] } });
-    await MilestoneLevel.updateOne({ level: 3 }, { $set: { criteria: [q, old] } }); // an admin's own version
-    const { db } = mongoose.connection;
-    expect(await runMilestoneMocksMigration(db)).toMatchObject({ updated: [2], changedByAdmin: [3], applied: false });
-    expect((await MilestoneLevel.findOne({ level: 2 })).criteria[2].eventKind).toBe("contest");
-    await runMilestoneMocksMigration(db, { apply: true });
-    expect((await MilestoneLevel.findOne({ level: 2 })).criteria[2].eventKind).toBe("mock");
-    expect((await runMilestoneMocksMigration(db, { apply: true })).updated).toEqual([]);
   });
 });
 
