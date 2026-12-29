@@ -82,7 +82,7 @@ function AdminConsole() {
       </div>
 
       <Tabs
-        label="Sections"
+        label="Admin sections"
         value={group.id}
         onChange={(id) => open(TABS.find((t) => t.id === id).tabs?.[0].id ?? id)}
         tabs={TABS.map((t) => (t.id === "reviews" && pending ? { ...t, label: `${t.label} (${pending})` } : t))}
