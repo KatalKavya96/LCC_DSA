@@ -135,13 +135,14 @@ const ASSIGNMENTS = [
     "lc-next-permutation", "lc-maximum-number-of-weeks-for-which-you-can-work", "lc-minimum-number-of-days-to-make-m-bouquets",
   ] },
   // The tracker's Day 9 (27 Dec) was Hackathon 1; its problems stay in the Hackathon
-  // Set. Day 10 also revised four problems that earlier sessions already hold.
-  { slug: "dsa-space-8", title: "DSA Space 8", tracker: "Day 10", date: "2026-12-28", problems: [
-    "nst-h4g13ar2c5ly", "lc-sum-of-subarray-minimums", "lc-house-robber-iii", "lc-longest-path-with-different-adjacent-characters",
+  // Set. Day 10's Set 1 was revision of problems listed elsewhere here; this is its
+  // Set 2, a challenge for students who are done with the Juspay problems.
+  { slug: "dsa-space-8", title: "DSA Space 8: challenge set", tracker: "Day 10, Set 2", date: "2026-12-28", optional: true, problems: [
+    "lc-sum-of-subarray-minimums", "lc-house-robber-iii", "lc-longest-path-with-different-adjacent-characters",
     "lc-binary-tree-cameras", "lc-as-far-from-land-as-possible", "lc-maximum-profit-in-job-scheduling", "lc-maximum-number-of-robots-within-budget",
   ] },
   { slug: "juspay-oa-set", section: "juspay-oa", title: "Juspay OA Problem Set", tracker: "Portal problem sets", date: null, portalTotal: 21, problems: [
-    "nst-iw6577y6lcog", "nst-912s7ut5iwxu", "nst-loczzlotl2ro", "nst-l96gkpiruwk4", "nst-8mjmrm74opr9",
+    "nst-iw6577y6lcog", "nst-912s7ut5iwxu", "nst-loczzlotl2ro", "nst-h4g13ar2c5ly", "nst-l96gkpiruwk4", "nst-8mjmrm74opr9",
   ] },
   { slug: "juspay-hackathon-set", section: "juspay-oa", title: "Juspay Hackathon Set", tracker: "Portal problem sets", date: null, problems: [
     "nst-o1s5coni66wn", "nst-ud4vh43mgcsq", "nst-53tjso726pvm",
