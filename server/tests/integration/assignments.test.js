@@ -202,7 +202,7 @@ describe("do this today", () => {
 
   it("starts from the weakest LeetCode topic", async () => {
     const user = await student();
-    const strong = ["Graph", "Tree", "Binary Search", "Prefix Sum", "Sliding Window", "Dynamic Programming", "String", "Matrix", "Math"];
+    const strong = ["Graph", "Tree", "Binary Search", "Prefix Sum", "Sliding Window", "Dynamic Programming", "Stack", "String", "Matrix", "Math"];
     await PlatformProfile.create({
       userId: user._id, platform: "leetcode", handle: "Asha_LC", lastSyncedAt: new Date(),
       topicAnalysis: [...strong.map((topic) => ({ topic, count: 50 })), { topic: "Design", count: 2 }],
