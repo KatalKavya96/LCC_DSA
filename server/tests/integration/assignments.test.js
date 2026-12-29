@@ -33,12 +33,12 @@ describe("assignment list", () => {
   it("matches the tracker's counts and puts every problem in one assignment only", () => {
     expect(Object.fromEntries(assignments.map((a) => [a.slug, a.problems.length]))).toEqual({
       "dsa-space-1": 5, "mock-oa-1": 6, "dsa-space-2": 4, "dsa-space-3": 6, "dsa-space-4": 2, "dsa-space-5": 3,
-      "dsa-space-6": 6, "dsa-space-7": 7, "juspay-oa-set": 6, "juspay-hackathon-set": 3, advanced: 7,
+      "dsa-space-6": 6, "dsa-space-7": 7, "dsa-space-8": 7, "juspay-oa-set": 6, "juspay-hackathon-set": 3, advanced: 7,
     });
     const keys = assignments.flatMap((a) => a.problems.map((p) => p.key));
     expect(new Set(keys).size).toBe(keys.length);
     expect(assignments.find((a) => a.slug === "juspay-oa-set").note).toContain("The other 15");
-    expect(requiredKeys.size).toBe(48); // 39 in the tracker + 24 on the portal - 15 in both
+    expect(requiredKeys.size).toBe(48); // 42 different ones in the tracker without the challenge set + 24 on the portal - 18 in both
   });
 
   it("shows the mock and the portal sets on the Juspay OA tab", () => {
@@ -202,7 +202,7 @@ describe("do this today", () => {
 
   it("starts from the weakest LeetCode topic", async () => {
     const user = await student();
-    const strong = ["Graph", "Tree", "Binary Search", "Prefix Sum", "Sliding Window", "Dynamic Programming", "String", "Matrix", "Math"];
+    const strong = ["Graph", "Tree", "Binary Search", "Prefix Sum", "Sliding Window", "Dynamic Programming", "Stack", "String", "Matrix", "Math"];
     await PlatformProfile.create({
       userId: user._id, platform: "leetcode", handle: "Asha_LC", lastSyncedAt: new Date(),
       topicAnalysis: [...strong.map((topic) => ({ topic, count: 50 })), { topic: "Design", count: 2 }],
