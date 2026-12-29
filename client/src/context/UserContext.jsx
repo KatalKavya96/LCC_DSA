@@ -59,6 +59,7 @@ export const UserProvider = ({ children }) => {
         isEmailVerified: data.isEmailVerified ?? prev.isEmailVerified,
         authProvider: data.authProvider || prev.authProvider || "local",
         role: data.role || prev.role || "student",
+        isFaculty: data.isFaculty ?? prev.isFaculty ?? false, // only changes the wording of an admin's tag
         onboardingComplete: data.onboardingComplete ?? prev.onboardingComplete ?? false,
         notOnList: data.notOnList ?? prev.notOnList ?? false,
         graduationYear: data.education?.graduationYear ?? prev.graduationYear,

@@ -42,6 +42,7 @@ npm ci
 npm run seed                                        # practice sheets and company questions
 npm run set-role -- you@nst.rishihood.edu.in admin  # after you have signed in once
 npm run set-role -- second.admin@nst.rishihood.edu.in admin
+npm run set-role -- some.faculty@nst.rishihood.edu.in faculty  # an admin tagged "LCC Faculty"
 ```
 
 Remove the production `MONGO_URL` from your laptop afterwards. Love Babbar and Striver A2Z aren't bundled, so those two sheets don't appear on a new database.

@@ -54,6 +54,9 @@ const userSchema = new Schema(
       enum: ["student", "admin"],
       default: "student",
     },
+    // Changes an admin's tag from "LCC Admin" to "LCC Faculty". It gives no
+    // access by itself, and like the role only set-role.js can set it.
+    isFaculty: { type: Boolean, default: false },
     authProvider: {
       type: String,
       enum: ["local", "google"],

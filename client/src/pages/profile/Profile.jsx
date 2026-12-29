@@ -152,7 +152,7 @@ function Profile() {
         firstName,
         lastName,
         graduationYear: userObj.education?.graduationYear || "",
-        lccAdmin: Boolean(userObj.lccAdmin),
+        lccTag: userObj.lccTag,
         connectedPlatforms: userObj.connectedPlatforms || [],
         leetcodeUsername,
         leetcodeVerified,

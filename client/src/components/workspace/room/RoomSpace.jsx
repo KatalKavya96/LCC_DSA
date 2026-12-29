@@ -88,8 +88,8 @@ function RoomSpace() {
           <h1 className="text-3xl font-extrabold tracking-tight max-sm:break-all max-sm:text-2xl">{room?.name}</h1>
           {admins.length > 0 && (
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground/85">
-              {admins.map(({ userId, username, milestone, lccAdmin }) => (
-                <StudentName key={userId} name={username} level={milestone} admin={lccAdmin} />
+              {admins.map(({ userId, username, milestone, lccTag }) => (
+                <StudentName key={userId} name={username} level={milestone} lccTag={lccTag} />
               ))}
               <span className=" rounded bg-brand/10 px-2 py-0.5 font-medium text-brand">
                 {admins.length === 1 ? "Room admin" : "Room admins"}

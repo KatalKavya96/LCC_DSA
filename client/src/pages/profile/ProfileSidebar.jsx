@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import PlatformLogo from "../../components/Profile/stats/PlatformLogo.jsx";
 import { PLATFORMS } from "../../components/Profile/stats/platforms.js";
 import MilestoneBadge from "../../components/milestones/MilestoneBadge";
-import StudentName, { LccAdminTag } from "../../components/milestones/StudentName";
+import StudentName, { LccTag } from "../../components/milestones/StudentName";
 import { studyYear } from "../../lib/batch";
 import { milestoneColor } from "../../lib/milestoneColor";
 
@@ -95,7 +95,7 @@ function ProfileSidebar({ userData, milestone, isOwner, selected, onSelect, isSy
             </Link>
           )}
         </h1>
-        {userData.lccAdmin && <p className="mt-1.5 flex"><LccAdminTag /></p>}
+        {userData.lccTag && <p className="mt-1.5 flex"><LccTag tag={userData.lccTag} /></p>}
         {milestone?.enrollmentNo && <p className="mt-1.5 text-sm text-muted-foreground" title="Only you and admins can see this">{milestone.enrollmentNo}</p>}
         {studyYear(userData.graduationYear) && <p className="mt-1 text-sm text-muted-foreground">{studyYear(userData.graduationYear)}</p>}
         {badge && (

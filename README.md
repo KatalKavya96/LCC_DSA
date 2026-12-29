@@ -219,9 +219,9 @@ Every admin API checks the role on the server and is never cached. Make someone 
 
 The Community page shows the pod leaderboard: everyone with an account, admins included. By default it orders people by approved milestone, then by questions solved. You can also rank by questions, peak rating or current rating. The page opens with the student's own place and what it takes to move up (`client/src/lib/leaderboard.js`). Buttons show one milestone at a time, and the batch, LeetCode status, questions and peak rating filters behind the Filters button work together with them. LeetCode numbers from an account that isn't verified are shown and labelled "Not verified", but they don't count towards a rank. Accounts with an unconfirmed email address aren't listed. Tied students share a rank (1, 2, 2, 4), people without a contest rating come last on the rating boards with no rank, as do unverified accounts on every LeetCode board, and each student always sees their own rank. Results are cached for 60 seconds (`LEADERBOARD_CACHE_MS`), and the cache is cleared whenever a milestone is awarded.
 
-## LCC Admin tag
+## LCC Admin and LCC Faculty tags
 
-Accounts with the admin role carry an "LCC Admin" tag beside their name on the leaderboard, profiles and rooms, so students can see who runs LCC DSA. The tag follows the role set with `npm run set-role`; there is no profile setting for it.
+Accounts with the admin role carry an "LCC Admin" tag beside their name on the leaderboard, profiles and rooms, so students can see who runs LCC DSA. The tag follows the role set with `npm run set-role`; there is no profile setting for it. `npm run set-role -- <email> faculty` gives the same admin access with the tag "LCC Faculty" instead.
 
 ## Contest calendar and resources
 

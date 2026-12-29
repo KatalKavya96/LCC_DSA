@@ -2,6 +2,7 @@ import { User, PlatformProfile } from "../models/user.models.js";
 import { MilestoneAward } from "../models/milestone.models.js";
 import { getMilestoneLevels } from "./milestone.service.js";
 import { onlyAllowed } from "./listAccess.service.js";
+import { lccTagOf } from "./lccTag.service.js";
 import { remember } from "../utils/remember.js";
 
 // The pod leaderboard lists everyone who may use the site, admins included, because
@@ -57,7 +58,7 @@ export async function loadRows({ userIds = null, verifiedOnly = false } = {}) {
   if (userIds) userMatch._id = { $in: userIds };
 
   const users = await User.find(await onlyAllowed(userMatch))
-    .select("username fullname role avatar education.graduationYear connectedPlatforms")
+    .select("username fullname role isFaculty avatar education.graduationYear connectedPlatforms")
     .lean();
   if (!users.length) return [];
   const ids = users.map((u) => u._id);
@@ -90,7 +91,7 @@ export async function loadRows({ userIds = null, verifiedOnly = false } = {}) {
       avatar: u.avatar?.url || null,
       graduationYear: u.education?.graduationYear ?? null,
       leetcode: handle ?? null,
-      lccAdmin: u.role === "admin",
+      lccTag: lccTagOf(u),
       verified: Boolean(leetcode?.isVerified),
       questions: sameHandle ? p.stats?.totalQuestions ?? 0 : 0,
       peakRating: sameHandle && p.peakRating != null ? p.peakRating : null,
