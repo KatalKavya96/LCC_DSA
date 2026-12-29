@@ -3,16 +3,17 @@
 // problems a student has solved under each tag. When a new session brings a new
 // pattern, add it here; a unit test fails until it is.
 const TOPICS = [
-  { name: "Graphs", tags: ["Graph", "Graph Theory"], patterns: ["Graphs", "One-exit graphs", "Shortest paths (Dijkstra)", "BFS over lock states", "Topological order + DP"] },
+  { name: "Graphs", tags: ["Graph", "Graph Theory"], patterns: ["Graphs", "One-exit graphs", "Shortest paths (Dijkstra)", "BFS over lock states", "Topological order + DP", "Multi-source BFS"] },
   { name: "Trees", tags: ["Tree", "Binary Tree"], patterns: [
-    "Trees", "Tree DFS carrying state", "Tree DFS (return up)", "Tree path queries", "Tree DP", "Rerooting DP", "Euler tour + Fenwick tree",
+    "Trees", "Tree DFS carrying state", "Tree DFS (return up)", "Tree path queries", "Tree DP", "Tree DP (3 states)", "Rerooting DP", "Euler tour + Fenwick tree",
   ] },
-  { name: "Binary search", tags: ["Binary Search"], patterns: ["Binary search on the answer", "Design + binary search", "Binary search on the answer + backtracking"] },
+  { name: "Binary search", tags: ["Binary Search"], patterns: ["Binary search on the answer", "Design + binary search", "Binary search on the answer + backtracking", "Binary search + sliding window"] },
   { name: "Prefix sums", tags: ["Prefix Sum"], patterns: ["Prefix sums", "Prefix sums + hash map", "Prefix sums with remainders"] },
   { name: "Sliding window", tags: ["Sliding Window"], patterns: [
     "Sort + sliding window", "Sliding window (two pointers)", "Window: at most K minus at most K-1",
   ] },
-  { name: "Dynamic programming", tags: ["Dynamic Programming"], patterns: ["Dynamic programming", "Dynamic programming (0/1 knapsack)"] },
+  { name: "Dynamic programming", tags: ["Dynamic Programming"], patterns: ["Dynamic programming", "Dynamic programming (0/1 knapsack)", "DP + binary search"] },
+  { name: "Stacks", tags: ["Monotonic Stack", "Stack"], patterns: ["Monotonic stack"] },
   { name: "Strings", tags: ["String"], patterns: ["Strings, greedy"] },
   { name: "Grids", tags: ["Matrix"], patterns: ["Grids"] },
   { name: "Math", tags: ["Math"], patterns: ["Game theory, parity", "Number theory (GCD)", "Largest vs the rest (parity)"] },

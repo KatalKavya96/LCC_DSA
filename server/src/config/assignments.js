@@ -52,6 +52,13 @@ const PROBLEMS = [
   onLeetcode(752, "open-the-lock", "Open the Lock", "direct", "medium", "BFS over lock states"),
   onLeetcode(1857, "largest-color-value-in-a-directed-graph", "Largest Color Value in a Directed Graph", "variation", "hard", "Topological order + DP"),
   onLeetcode(1993, "operations-on-tree", "Operations on Tree", "variation", "medium", "Implementation / design"),
+  onLeetcode(907, "sum-of-subarray-minimums", "Sum of Subarray Minimums", "variation", "medium", "Monotonic stack"),
+  onLeetcode(337, "house-robber-iii", "House Robber III", "variation", "medium", "Tree DP"),
+  onLeetcode(2246, "longest-path-with-different-adjacent-characters", "Longest Path With Different Adjacent Characters", "variation", "hard", "Tree DP"),
+  onLeetcode(968, "binary-tree-cameras", "Binary Tree Cameras", "variation", "hard", "Tree DP (3 states)"),
+  onLeetcode(1162, "as-far-from-land-as-possible", "As Far from Land as Possible", "variation", "medium", "Multi-source BFS"),
+  onLeetcode(1235, "maximum-profit-in-job-scheduling", "Maximum Profit in Job Scheduling", "variation", "hard", "DP + binary search"),
+  onLeetcode(2398, "maximum-number-of-robots-within-budget", "Maximum Number of Robots Within Budget", "variation", "hard", "Binary search + sliding window"),
 
   onPortal("0alal6v84fqd", "UPI Payment Rush", "variation", "medium", "Binary search on the answer", lc(2187, "minimum-time-to-complete-trips")),
   onPortal("2bdh1d1wzgco", "Nearest Meeting Cell", "direct", "medium", "One-exit graphs", lc(2359, "find-closest-node-to-given-two-nodes")),
@@ -76,7 +83,7 @@ const PROBLEMS = [
   onPortal("99xi46cwlm37", "Largest Sum Cycle", "direct", "medium", "One-exit graphs", lc(2360, "longest-cycle-in-a-graph")),
   onPortal("l96gkpiruwk4", "Smart City Traffic Toll System", "direct", "hard", "Tree path queries", cf(696, "A")),
   onPortal("8mjmrm74opr9", "Process Route Queries", "direct", "medium", "Tree path queries"),
-  onPortal("o1s5coni66wn", "Live Query Ticketing System", "direct", "medium", "Implementation / design"),
+  onPortal("o1s5coni66wn", "Live Query Ticketing System", "direct", "hard", "Implementation / design"),
   onPortal("ud4vh43mgcsq", "Locking the Tree of Space", "direct", "hard", "Implementation / design", lc(1993, "operations-on-tree")),
   onPortal("53tjso726pvm", "Sync Engine", "direct", "hard", "Implementation / design"),
 ];
@@ -127,8 +134,14 @@ const ASSIGNMENTS = [
     "nst-zfuk49ryu1rs", "nst-sisfbk7o4adi", "nst-p4nhb6k3ccpa", "nst-99xi46cwlm37",
     "lc-next-permutation", "lc-maximum-number-of-weeks-for-which-you-can-work", "lc-minimum-number-of-days-to-make-m-bouquets",
   ] },
+  // The tracker's Day 9 (27 Dec) was Hackathon 1; its problems stay in the Hackathon
+  // Set. Day 10 also revised four problems that earlier sessions already hold.
+  { slug: "dsa-space-8", title: "DSA Space 8", tracker: "Day 10", date: "2026-12-28", problems: [
+    "nst-h4g13ar2c5ly", "lc-sum-of-subarray-minimums", "lc-house-robber-iii", "lc-longest-path-with-different-adjacent-characters",
+    "lc-binary-tree-cameras", "lc-as-far-from-land-as-possible", "lc-maximum-profit-in-job-scheduling", "lc-maximum-number-of-robots-within-budget",
+  ] },
   { slug: "juspay-oa-set", section: "juspay-oa", title: "Juspay OA Problem Set", tracker: "Portal problem sets", date: null, portalTotal: 21, problems: [
-    "nst-iw6577y6lcog", "nst-912s7ut5iwxu", "nst-loczzlotl2ro", "nst-h4g13ar2c5ly", "nst-l96gkpiruwk4", "nst-8mjmrm74opr9",
+    "nst-iw6577y6lcog", "nst-912s7ut5iwxu", "nst-loczzlotl2ro", "nst-l96gkpiruwk4", "nst-8mjmrm74opr9",
   ] },
   { slug: "juspay-hackathon-set", section: "juspay-oa", title: "Juspay Hackathon Set", tracker: "Portal problem sets", date: null, problems: [
     "nst-o1s5coni66wn", "nst-ud4vh43mgcsq", "nst-53tjso726pvm",
