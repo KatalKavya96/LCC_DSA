@@ -145,20 +145,6 @@ npm run dev
 
 Open [localhost:5173](http://localhost:5173). On a fresh database, run `npm run seed` from `server` to import the bundled Master DSA, Advanced DSA, LeetCode Top Interview 150 and company question data. The Love Babbar and Striver A2Z migrations read from existing MongoDB source collections.
 
-## Upgrading an existing database
-
-Phase 1 added onboarding. Every student must give a batch and a LeetCode username before using the app. To mark existing students who already have both, run a dry run first and then apply it.
-
-```bash
-cd server
-npm run migrate:phase1            # report only
-npm run migrate:phase1 -- --apply # write changes
-npm run migrate:phase2            # list duplicate handles (Phase 2)
-npm run migrate:phase2 -- --apply # build the unique handle index
-npm run migrate:milestone-mocks            # M2/M3 AI mock checks (22 Dec 2026)
-npm run migrate:milestone-mocks -- --apply # write changes
-```
-
 ## LeetCode verification and nightly sync
 
 Students prove they own their LeetCode account in one of two ways:
