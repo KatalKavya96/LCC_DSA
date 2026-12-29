@@ -10,3 +10,4 @@ export const danger = `${btn} bg-destructive/15 hover:bg-destructive/25 text-des
 export const fmtDate = (d) => (d ? new Date(d).toLocaleString() : "-");
 export const errMsg = (e, fallback) => e?.response?.data?.message || fallback;
 export const share = (count, total) => (total ? `${Math.round((count / total) * 100)}%` : "-");
+export const percent = (n) => (n == null ? "-" : `${Math.round(n * 10) / 10}%`);

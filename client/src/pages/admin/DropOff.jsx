@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { Copy } from "lucide-react";
-import { getDropOff } from "../../api/admin.api.js";
 import Tabs from "../../components/Tabs";
 import { batchLabel } from "../../lib/batch.js";
-import { dropOffLists } from "../../lib/dropOff.js";
+import { dropOffLists, dropOffRates } from "../../lib/dropOff.js";
 import { PLACES } from "../../lib/scores.js";
-import { card, input, ghost, errMsg, share } from "./ui.js";
+import { card, input, ghost, percent, share } from "./ui.js";
+import Attended from "./Attended.jsx";
+import DownloadList from "./DownloadList.jsx";
 import Empty from "./Empty.jsx";
+import NoteLine from "./NoteLine.jsx";
 import Steps from "./Steps.jsx";
-import StudentDetail from "./StudentDetail.jsx";
 
+const PAGE = 50;
+const lowerFirst = (text) => text[0].toLowerCase() + text.slice(1);
 const COLUMNS = [["expected", "Needed it"], ...["present", "home", "unknown", "absent"].map((place) => [place, PLACES[place]]), ["none", "No result"], ["passed", "Passed"]];
 
 function Attendance({ stages }) {
@@ -50,26 +53,21 @@ function Attendance({ stages }) {
 }
 
 function StudentRow({ student: s, line, detail, onOpen }) {
-  const content = (
-    <>
-      <span className="min-w-0">
-        <span className="block font-medium">{s.name || s.email}</span>
-        <span className="block break-words text-xs text-subtle-foreground">
-          {[s.name && s.email, s.enrollmentNo, s.group, batchLabel(s.graduationYear), !s.userId && "Not joined yet"].filter(Boolean).join(" · ")}
-        </span>
-      </span>
-      <span className="min-w-0 text-sm">
-        <span className="block break-words">{line}</span>
-        {detail && <span className="block break-words text-xs text-subtle-foreground">{detail}</span>}
-      </span>
-    </>
-  );
-  const layout = "grid w-full gap-x-6 gap-y-2 px-5 py-4 text-left md:grid-cols-2";
   return (
     <li className="border-t border-border first:border-t-0">
-      {s.userId
-        ? <button onClick={onOpen} className={`${layout} cursor-pointer hover:bg-foreground/[0.03]`}>{content}</button>
-        : <div className={layout}>{content}</div>}
+      <button onClick={onOpen} className="grid w-full cursor-pointer gap-x-6 gap-y-2 px-5 py-4 text-left hover:bg-foreground/[0.03] md:grid-cols-2">
+        <span className="min-w-0">
+          <span className="block font-medium">{s.name || s.email}</span>
+          <span className="block break-words text-xs text-subtle-foreground">
+            {[s.name && s.email, s.enrollmentNo, s.group, batchLabel(s.graduationYear), !s.userId && "Not joined yet"].filter(Boolean).join(" · ")}
+          </span>
+          <NoteLine notes={s.notes} />
+        </span>
+        <span className="min-w-0 text-sm">
+          <span className="block break-words">{line}</span>
+          {detail && <span className="block break-words text-xs text-subtle-foreground">{detail}</span>}
+        </span>
+      </button>
     </li>
   );
 }
@@ -78,6 +76,7 @@ function FollowUp({ lists, onOpen }) {
   const [tab, setTab] = useState(lists[0].id);
   const [filter, setFilter] = useState("");
   const [q, setQ] = useState("");
+  const [shown, setShown] = useState(PAGE);
   const list = lists.find((l) => l.id === tab) ?? lists[0];
   const query = q.trim().toLowerCase();
   const students = list.students.filter((s) =>
@@ -93,12 +92,12 @@ function FollowUp({ lists, onOpen }) {
   };
 
   return (
-    <section className="flex flex-col gap-6" aria-label="Who to follow up with">
-      <h2 className="mt-3 text-lg font-bold">Who to follow up with</h2>
+    <section className="flex flex-col gap-6" aria-label="Student by student">
+      <h2 className="mt-3 text-lg font-bold">Student by student</h2>
       <Tabs
         label="Where they stopped"
         value={list.id}
-        onChange={(id) => { setTab(id); setFilter(""); }}
+        onChange={(id) => { setTab(id); setFilter(""); setShown(PAGE); }}
         tabs={lists.map((l) => ({ id: l.id, label: `${l.label} (${l.students.length})` }))}
       />
       <p className="text-sm text-muted-foreground">{list.about}</p>
@@ -113,39 +112,67 @@ function FollowUp({ lists, onOpen }) {
         <button onClick={copyEmails} disabled={!students.length} className={`${ghost} inline-flex items-center gap-2`}>
           <Copy size={14} /> Copy emails
         </button>
+        <DownloadList
+          name={list.label}
+          students={students}
+          columns={[
+            ["Now", (s) => list.describe(s).line],
+            ["Details", (s) => list.describe(s).detail],
+            ["Average %", (s) => s.average],
+            ["Sat", (s) => s.sat],
+            ["Needed", (s) => s.needed],
+          ]}
+        />
       </div>
       <div className={`${card} p-0`}>
         {!students.length ? <Empty>{list.students.length ? "No students match." : "Nobody here right now."}</Empty> : (
           <ul>
-            {students.map((s) => <StudentRow key={s.email} student={s} {...list.describe(s)} onOpen={() => onOpen(s.userId)} />)}
+            {students.slice(0, shown).map((s) => <StudentRow key={s.email} student={s} {...list.describe(s)} onOpen={() => onOpen(s.email)} />)}
           </ul>
         )}
       </div>
+      {students.length > shown && <button onClick={() => setShown((n) => n + PAGE)} className={`${ghost} self-center`}>Show more</button>}
     </section>
   );
 }
 
-function DropOff({ onOverviewChanged }) {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
-  const [selected, setSelected] = useState(null);
-
-  const load = useCallback(
-    () => getDropOff().then(setData).catch((e) => setError(errMsg(e, "Couldn't load the batch"))),
-    [],
+function Rate({ value, label, about }) {
+  return (
+    <div>
+      <p className="text-3xl font-extrabold tracking-tight">{percent(value)}</p>
+      <p className="mt-1.5 text-sm font-medium">{label}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{about}</p>
+    </div>
   );
-  useEffect(() => { load(); }, [load]);
+}
 
-  if (!data) return <div className={card}><Empty>{error || "Loading..."}</Empty></div>;
-  const lists = dropOffLists(data);
+function DropOff({ batch, onOpen }) {
+  const { steps, stages } = batch;
+  const lists = dropOffLists(batch);
+  const rates = dropOffRates(steps);
+  const waiting = stages.flatMap((s) => s.events).filter((e) => !e.resultsFinal);
 
   return (
     <div className="flex flex-col gap-6">
-      {data.stages.length
-        ? <><Steps steps={data.steps} stages={data.stages} /><Attendance stages={data.stages} /></>
-        : <div className={card}><Empty>This fills in once a milestone contest or mock has scores.</Empty></div>}
-      {lists.length > 0 && <FollowUp lists={lists} onOpen={setSelected} />}
-      {selected && <StudentDetail id={selected} onClose={() => setSelected(null)} onChanged={() => { load(); onOverviewChanged(); }} />}
+      {stages.length ? (
+        <>
+          <section className={card} aria-label="Drop-off rate">
+            <div className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+              <Rate value={rates.average} label="Average drop-off at each step" about="Of the students who reach a step, how many are lost there." />
+              <Rate value={rates.overall} label="Overall drop-off" about={`Of all ${steps[0].count} students, how many haven't ${lowerFirst(steps.at(-1).label)}. Includes anyone who never came.`} />
+            </div>
+            {waiting.length > 0 && (
+              <p className="mt-6 text-sm text-warning">
+                Results are still coming in for {waiting.map((e) => e.title).join(", ")}, so the real drop-off may be lower.
+              </p>
+            )}
+          </section>
+          <Attended stages={stages} students={batch.students} />
+          <Steps steps={steps} stages={stages} />
+          <Attendance stages={stages} />
+        </>
+      ) : <div className={card}><Empty>This fills in once a milestone contest or mock has scores.</Empty></div>}
+      {lists.length > 0 && <FollowUp lists={lists} onOpen={onOpen} />}
     </div>
   );
 }

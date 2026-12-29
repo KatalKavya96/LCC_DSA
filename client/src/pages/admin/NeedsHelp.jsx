@@ -5,8 +5,11 @@ import { listNeedsHelp } from "../../api/admin.api.js";
 import Tabs from "../../components/Tabs";
 import StudentName from "../../components/milestones/StudentName";
 import { batchLabel } from "../../lib/batch.js";
-import { card, input, ghost, errMsg } from "./ui.js";
+import { withFalls } from "../../lib/needsHelp.js";
+import { card, input, ghost, errMsg, percent } from "./ui.js";
+import DownloadList from "./DownloadList.jsx";
 import Empty from "./Empty.jsx";
+import NoteLine from "./NoteLine.jsx";
 import StudentDetail from "./StudentDetail.jsx";
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -39,6 +42,10 @@ const NOT_UPDATING = {
   stale: (s) => `Last updated ${plural(s.reasons.notUpdating.days, "day")} ago`,
 };
 
+const move = (points) => (Math.round(points) ? `${points > 0 ? "rose" : "fell"} ${Math.abs(Math.round(points))}` : "stayed level");
+const fallText = ({ from, to, points, classPoints }) =>
+  `${from.title}: ${percent(from.percent)}, ${to.title}: ${percent(to.percent)}. They ${move(points)}, the class ${move(classPoints)}`;
+
 const groups = (inactiveAfterDays) => [
   {
     id: "inactive",
@@ -53,6 +60,13 @@ const groups = (inactiveAfterDays) => [
     about: "One requirement left for their next milestone. Closest first.",
     text: (s) => missingText(s.reasons.oneAway),
     sort: (a, b) => progressOf(b.reasons.oneAway) - progressOf(a.reasons.oneAway),
+  },
+  {
+    id: "falling",
+    label: "Falling scores",
+    about: "Their latest mark dropped by 10 points or more, and by at least 10 more than the class. A paper that was hard for everyone doesn't count. Biggest fall first.",
+    text: (s) => fallText(s.reasons.falling),
+    sort: (a, b) => a.reasons.falling.points - b.reasons.falling.points,
   },
   {
     id: "unverified",
@@ -70,7 +84,7 @@ const groups = (inactiveAfterDays) => [
   },
 ];
 
-function NeedsHelp({ onOverviewChanged }) {
+function NeedsHelp({ batch, onOpen, onOverviewChanged }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [tab, setTab] = useState("inactive");
@@ -83,12 +97,13 @@ function NeedsHelp({ onOverviewChanged }) {
   );
   useEffect(() => { load(); }, [load]);
 
-  if (!data) return <div className={card}><Empty>{error || "Loading..."}</Empty></div>;
+  if (!data || !batch) return <div className={card}><Empty>{error || "Loading..."}</Empty></div>;
 
+  const everyone = withFalls(data.students, batch.students);
   const all = groups(data.inactiveAfterDays);
   const group = all.find((g) => g.id === tab);
   const query = q.trim().toLowerCase();
-  const inGroup = data.students.filter((s) => s.reasons[tab]);
+  const inGroup = everyone.filter((s) => s.reasons[tab]);
   const students = inGroup
     .filter((s) => [s.name, s.email, s.group].some((v) => v.toLowerCase().includes(query)))
     .sort(group.sort);
@@ -105,10 +120,11 @@ function NeedsHelp({ onOverviewChanged }) {
   return (
     <div className="flex flex-col gap-6">
       <Tabs
+        look="pill"
         label="Reasons"
         value={tab}
         onChange={setTab}
-        tabs={all.map(({ id, label }) => ({ id, label: `${label} (${data.students.filter((s) => s.reasons[id]).length})` }))}
+        tabs={all.map(({ id, label }) => ({ id, label: `${label} (${everyone.filter((s) => s.reasons[id]).length})` }))}
       />
       <p className="text-sm text-muted-foreground">{group.about}</p>
       <div className="flex flex-wrap gap-2">
@@ -116,6 +132,7 @@ function NeedsHelp({ onOverviewChanged }) {
         <button onClick={copyEmails} disabled={!students.length} className={`${ghost} inline-flex items-center gap-2`}>
           <Copy size={14} /> Copy emails
         </button>
+        <DownloadList name={group.label} students={students} columns={[["Why", (s) => group.text(s)]]} />
       </div>
       <div className={`${card} p-0`}>
         {!students.length ? <Empty>{inGroup.length ? "No students match." : "Nobody here right now."}</Empty> : (
@@ -123,16 +140,17 @@ function NeedsHelp({ onOverviewChanged }) {
             {students.map((s) => {
               const also = all.filter((g) => g.id !== tab && s.reasons[g.id]);
               return (
-                <li key={s._id} className="border-t border-border first:border-t-0">
+                <li key={s.email} className="border-t border-border first:border-t-0">
                   <button
-                    onClick={() => setSelected(s._id)}
+                    onClick={() => (s.inBatch ? onOpen(s.email) : setSelected(s._id))}
                     className="grid w-full cursor-pointer gap-x-6 gap-y-2 px-5 py-4 text-left hover:bg-foreground/[0.03] md:grid-cols-2"
                   >
                     <span className="min-w-0">
                       <span className="block font-medium"><StudentName name={s.name} level={s.actual} /></span>
                       <span className="block break-words text-xs text-subtle-foreground">
-                        {[s.email, s.group, batchLabel(s.graduationYear)].filter(Boolean).join(" · ")}
+                        {[s.email, s.group, batchLabel(s.graduationYear), s.inBatch && !s.inBatch.userId && "Not joined yet"].filter(Boolean).join(" · ")}
                       </span>
+                      <NoteLine notes={s.inBatch?.notes} />
                     </span>
                     <span className="min-w-0 text-sm">
                       <span className="block break-words">{group.text(s)}</span>

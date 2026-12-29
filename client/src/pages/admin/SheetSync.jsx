@@ -132,7 +132,7 @@ function SheetSync({ onApplied }) {
     if (!state || answered.current) return;
     answered.current = true;
     const code = params.get("sheetCode");
-    setParams({}, { replace: true });
+    setParams({ tab: "newton" }, { replace: true });
     previewSheetSync({ state, code })
       .then(setPreview)
       .catch((e) => setError(errMsg(e, "Couldn't read the sheet")))

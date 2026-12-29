@@ -69,4 +69,9 @@ describe("following the batch", () => {
     expect(stages[1]).toMatchObject({ from: 2, sat: 1, passed: 1, outside: 1 });
     expect(stages[1].events).toMatchObject([{ expected: 2, present: 1, none: 1, passed: 1 }]);
   });
+
+  it("counts how many contests each student sat while they still needed them", () => {
+    const { turnout } = follow(student("first", [80, "a", "a"]), student("home", ["h99", 40]), student("never", []));
+    expect(Object.fromEntries(turnout)).toEqual({ first: { needed: 2, sat: 1 }, home: { needed: 2, sat: 1 }, never: { needed: 2, sat: 0 } });
+  });
 });

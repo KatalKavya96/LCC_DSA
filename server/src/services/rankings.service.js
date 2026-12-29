@@ -6,7 +6,7 @@ import { lccTagOf } from "./lccTag.service.js";
 import { remember } from "../utils/remember.js";
 
 // The pod leaderboard lists everyone who may use the site, admins included, because
-// pod leads are students too. LeetCode numbers count towards a rank only once the
+// pod leads are students too. Faculty aren't competing, so they are left out. LeetCode numbers count towards a rank only once the
 // account is verified; until then anyone could type a stranger's username and come
 // first. They are still shown, marked `verified: false`. Room boards leave
 // unverified students out.
@@ -54,7 +54,7 @@ export async function loadRows({ userIds = null, verifiedOnly = false } = {}) {
         onboardingCompletedAt: { $ne: null },
         connectedPlatforms: { $elemMatch: { platform: "leetcode", isVerified: true } },
       }
-    : { isEmailVerified: true };
+    : { isEmailVerified: true, isFaculty: { $ne: true } };
   if (userIds) userMatch._id = { $in: userIds };
 
   const users = await User.find(await onlyAllowed(userMatch))

@@ -8,8 +8,8 @@ export default function BottomBar() {
   const { user } = useContext(UserContext);
   const { pathname } = useLocation();
   return (
-    <nav aria-label="Workspace" className="bottom-bar fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t border-border bg-background xl:hidden">
-      {navItems(user?.username).map((item) => {
+    <nav aria-label="Workspace" className="bottom-bar fixed inset-x-0 bottom-0 z-40 grid h-16 auto-cols-fr grid-flow-col border-t border-border bg-background xl:hidden">
+      {navItems(user).map((item) => {
         const { icon: Icon, label, to } = item;
         const lit = isLit(item, pathname);
         return (

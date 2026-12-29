@@ -82,8 +82,23 @@ const ProtectedRoute = ({ children, skipOnboarding = false }) => {
 // The server enforces admin access on every request; this only hides the page.
 const AdminRoute = ({ children }) => {
   const { user } = useContext(UserContext);
+  const { search } = useLocation();
   if (user?.role !== "admin") return <Navigate to="/workspace" replace />;
+  // For faculty this page is Home. The rest of the address is kept, because
+  // Google sends an admin back here in the middle of a marks sync.
+  if (user.isFaculty) return <Navigate to={`/workspace${search}`} replace />;
   return children;
+};
+
+// Faculty have no milestones or marks of their own.
+const StudentRoute = ({ children }) => {
+  const { user } = useContext(UserContext);
+  return user?.isFaculty ? <Navigate to="/workspace" replace /> : children;
+};
+
+const HomePage = () => {
+  const { user } = useContext(UserContext);
+  return user?.isFaculty ? <AdminConsole /> : <WorkspaceHome />;
 };
 
 const PublicRoute = ({ children }) => {
@@ -228,7 +243,7 @@ function App() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<WorkspaceHome />} />
+          <Route index element={<HomePage />} />
           <Route path="sheets" element={<Practice tab="sheets" />} />
           <Route path="sheets/love-babbar-450" element={<LoveBabbarSheet />} />
           <Route
@@ -251,9 +266,9 @@ function App() {
           <Route path="assignments" element={<Practice tab="assignments" />} />
           <Route path="juspay-oa" element={<Assignments section="juspay-oa" />} />
           <Route path="calendar" element={<Contest withMilestones />} />
-          <Route path="milestones" element={<Progress tab="milestones" />} />
-          <Route path="scores" element={<Progress tab="scores" />} />
-          <Route path="scores/:eventId" element={<Progress tab="scores" />} />
+          <Route path="milestones" element={<StudentRoute><Progress tab="milestones" /></StudentRoute>} />
+          <Route path="scores" element={<StudentRoute><Progress tab="scores" /></StudentRoute>} />
+          <Route path="scores/:eventId" element={<StudentRoute><Progress tab="scores" /></StudentRoute>} />
           <Route path="resources" element={<Practice tab="resources" />} />
           <Route path="admin" element={<AdminRoute><AdminConsole /></AdminRoute>} />
         </Route>

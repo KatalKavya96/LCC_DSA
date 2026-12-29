@@ -5,11 +5,10 @@ import { downloadReport, getReport } from "../../api/admin.api.js";
 import { indiaDay } from "../../lib/indiaTime.js";
 import { saveFile } from "../../lib/saveFile.js";
 import { heldOn, PLACES } from "../../lib/scores.js";
-import { card, primary, ghost, errMsg, share } from "./ui.js";
+import { card, primary, ghost, errMsg, percent, share } from "./ui.js";
 import Empty from "./Empty.jsx";
+import Spread from "./Spread.jsx";
 import Steps from "./Steps.jsx";
-
-const percent = (n) => (n === null ? "-" : `${Math.round(n * 10) / 10}%`);
 
 const FORMATS = [
   { id: "pdf", label: "PDF", about: "Totals only, no student names. Safe to pass on." },
@@ -132,29 +131,6 @@ function Events({ events }) {
         </table>
       </div>
     </section>
-  );
-}
-
-function Spread({ event }) {
-  const most = Math.max(...event.bands);
-  return (
-    <figure>
-      <figcaption className="text-sm font-medium">{event.title}</figcaption>
-      <div className="mt-7 flex h-24 items-end gap-0.5 border-b border-border">
-        {event.bands.map((count, i) => {
-          const range = i === 9 ? "90 to 100%" : `${i * 10} to ${i * 10 + 9}%`;
-          return (
-            <div key={range} tabIndex={0} role="img" aria-label={`${range}: ${count} students`} className="group relative flex h-full flex-1 items-end outline-none">
-              <div className="w-full rounded-t bg-brand group-hover:opacity-80 group-focus-visible:opacity-80" style={{ height: `${(count / most) * 100}%` }} />
-              <span className="pointer-events-none absolute -top-6 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded bg-popover px-2 py-1 text-xs text-foreground shadow-lg group-hover:block group-focus-visible:block">
-                {range}: <b>{count}</b>
-              </span>
-            </div>
-          );
-        })}
-      </div>
-      <div className="mt-1.5 flex justify-between text-xs text-subtle-foreground"><span>0</span><span>Most in one bar: {most}</span><span>100%</span></div>
-    </figure>
   );
 }
 

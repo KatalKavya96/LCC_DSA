@@ -153,17 +153,25 @@ it("shows a classmate's averages and none of their marks", async () => {
   await session.context.close();
 });
 
-it("lets an admin use every section", async () => {
-  const session = await signedIn("demo.admin");
-  const found = await check(session, "/workspace/admin");
+// Faculty have the same page as their Home.
+it.each([["demo.admin", "/workspace/admin"], ["demo.faculty", "/workspace"]])("lets %s use every section", { concurrent: true }, async (name, home) => {
+  const session = await signedIn(name);
+  const found = await check(session, home);
   const sections = session.page.getByRole("group", { name: "Admin sections" }).getByRole("button");
-  const count = await sections.count();
-  expect(count).toBeGreaterThan(5);
-  for (let i = 0; i < count; i += 1) {
+  await expect.poll(() => sections.count()).toBeGreaterThan(5);
+  const click = async (button) => {
     session.problems.length = 0;
-    await sections.nth(i).click();
+    const label = await button.innerText();
+    await button.click();
     await session.page.waitForLoadState("networkidle");
-    found.push(...session.problems.map((problem) => `section ${i + 1}: ${problem}`));
+    found.push(...session.problems.map((problem) => `${label}: ${problem}`));
+    return label;
+  };
+  for (let i = 0; i < (await sections.count()); i += 1) {
+    const label = await click(sections.nth(i));
+    // Some sections have more inside, in a second row with the same name.
+    const inside = session.page.getByRole("group", { name: label, exact: true }).getByRole("button");
+    for (let j = 1; j < (await inside.count()); j += 1) await click(inside.nth(j));
   }
   expect(found).toEqual([]);
   await session.context.close();
@@ -212,6 +220,7 @@ it("carries a milestone from the admin's approval to the student's page", async 
   expect(await milestone()).toBe(0);
 
   await admin.open("/workspace/admin");
+  await admin.page.getByRole("button", { name: /^Reviews/ }).click();
   await admin.page.getByRole("button", { name: "Approve", exact: true }).click();
   await admin.page.getByText("Nothing here.").waitFor();
   expect(await milestone()).toBe(1);
@@ -225,6 +234,7 @@ it("shows a contest date set by an admin on the home page of the students it is 
   await next.page.getByText("Date to be announced").waitFor();
 
   await admin.open("/workspace/admin");
+  await admin.page.getByRole("button", { name: "Manage", exact: true }).click();
   await admin.page.getByRole("button", { name: "Contest dates" }).click();
   await admin.page.getByLabel("Contest day").fill("2099-01-16");
   for (const name of ["M1 contest", "M2 AI mock"]) await admin.page.getByRole("checkbox", { name }).check();

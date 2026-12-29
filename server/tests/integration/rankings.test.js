@@ -141,7 +141,7 @@ describe("pod leaderboards", () => {
     const agent = await loginAs(app, student);
     await agent.put("/api/v1/users/update-basic-info").send({ lccTag: "faculty", isFaculty: true, role: "admin", bio: "hi" });
     const tags = (await get(agent)).data.entries.map((e) => [e.username, e.lccTag]);
-    expect(tags).toEqual([[student.username, null], [admin.username, "admin"], [faculty.username, "faculty"]]);
+    expect(tags).toEqual([[student.username, null], [admin.username, "admin"]]);
     const profile = async (u) => (await agent.get(`/api/v1/users/profile/${u.username}`)).body.data.user;
     expect(await profile(admin)).toMatchObject({ lccTag: "admin" });
     expect(await profile(faculty)).toMatchObject({ lccTag: "faculty" });

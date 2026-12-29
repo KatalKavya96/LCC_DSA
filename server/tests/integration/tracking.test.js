@@ -39,6 +39,7 @@ describe("student list", () => {
     ["put", "/roster"], ["delete", "/roster/a@b.c"], ["get", "/setup"],
     ["get", "/students/export"], ["get", "/students/not-joined"], ["get", "/students/needs-help"],
     ["get", "/students/drop-off"], ["get", "/report"], ["get", "/report.pdf"], ["get", "/report.xlsx"],
+    ["post", "/notes"], ["delete", "/notes/0123456789abcdef01234567"],
   ])("%s %s is admin-only", async (method, path) => {
     expect((await request(app)[method](`/api/v1/admin${path}`)).status).toBe(401);
     const agent = await loginAs(app, await createUser());
@@ -134,13 +135,50 @@ describe("where the batch drops off", () => {
     await EventScore.create({ eventId: oa._id, userId: joined._id, kind: "oa", score: 55, percent: 55, attendance: "home" });
     await HeldScore.create({ eventId: contest._id, email: `later@${D}`, score: 45, attendance: "home" });
 
-    const { total, stages, students } = (await (await admin()).get("/api/v1/admin/students/drop-off")).body.data;
+    const { total, joined: signedUp, average, stages, events, students } = (await (await admin()).get("/api/v1/admin/students/drop-off")).body.data;
     expect(total).toBe(3); // the admin isn't on the list and has no scores
     expect(stages).toMatchObject([{ id: "1:contest", passMark: 70, from: 3, sat: 1, passed: 1, events: [{ expected: 3, present: 1, home: 1, unknown: 0, none: 1 }] }]);
     const byName = Object.fromEntries(students.map((s) => [s.name, s]));
     expect(byName.Joined).toMatchObject({ userId: String(joined._id), enrollmentNo: "9999010001", stop: null, home: [{ title: "OA 1", score: 55, maxScore: 100 }] });
     expect(byName.Later).toMatchObject({ userId: null, stop: { step: "sit", reason: "home", best: 90 }, home: [{ title: "C1", score: 45, maxScore: 50 }] });
     expect(byName.Silent).toMatchObject({ stop: { step: "sit", reason: "none", best: null }, home: [] });
+
+    // The OA and the mark from home stay out of the averages.
+    expect({ signedUp, average }).toEqual({ signedUp: 1, average: 80 });
+    expect(events).toMatchObject([{ title: "C1", passMark: 70, took: 1 }, { title: "OA 1", passMark: null, took: 1 }]);
+    expect(byName.Joined).toMatchObject({ username: joined.username, average: 80, needed: 1, sat: 1, results: [{ percent: 80, place: "present" }, { percent: 55, place: "home" }] });
+    expect(byName.Later).toMatchObject({ average: null, needed: 1, sat: 0, results: [{ percent: 90, place: "home" }] });
+    expect(byName.Silent).toMatchObject({ average: null, results: [] });
+  });
+});
+
+describe("notes on a student", () => {
+  const API = "/api/v1/admin";
+  const notesOf = async (agent, email) =>
+    (await agent.get(`${API}/students/drop-off`)).body.data.students.find((s) => s.email === email).notes;
+
+  it("work before the student joins, name who wrote them, and leave nothing behind when removed", async () => {
+    const email = `later@${D}`;
+    await RosterEntry.create({ email, fullname: "Later" });
+    const agent = await admin();
+    expect((await agent.post(`${API}/notes`).send({ email: ` LATER@${D}`, text: "  Spoke on 29 Dec  " })).status).toBe(201);
+    await agent.post(`${API}/notes`).send({ email, text: "Coming on Saturday" });
+    const [latest, first] = await notesOf(agent, email);
+    expect([latest.text, first.text]).toEqual(["Coming on Saturday", "Spoke on 29 Dec"]);
+    expect(first.by).toBeTruthy();
+
+    expect((await agent.delete(`${API}/notes/${first._id}`)).status).toBe(200);
+    expect((await agent.delete(`${API}/notes/${first._id}`)).status).toBe(404);
+    expect(await notesOf(agent, email)).toHaveLength(1);
+    const log = await AuditLog.find({ targetId: first._id }).sort({ at: 1 }).lean();
+    expect(log.map((a) => a.action)).toEqual(["note.create", "note.delete"]);
+    expect(JSON.stringify(log)).not.toContain("Spoke");
+  });
+
+  it.each([[{}, 400], [{ email: `x@${D}`, text: "Hi" }, 404], [{ email: { $ne: null }, text: "Hi" }, 404], [{ email: `x@${D}`, text: "a".repeat(501) }, 400]])("refuses %j", async (body, status) => {
+    const res = await (await admin()).post(`${API}/notes`).send(body);
+    expect([400, status]).toContain(res.status);
+    expect(res.status).toBeGreaterThanOrEqual(400);
   });
 });
 

@@ -19,9 +19,10 @@ function subscribe(notify) {
 // The Milestones page loads the same numbers, so it passes them on here.
 export const setNextMilestone = (userId, progress) => save({ userId, at: Date.now(), progress });
 
+// Faculty have no milestones, so they get none.
 // `pathname` makes each page change check whether the numbers are still fresh.
 export function useNextMilestone(user, pathname) {
-  const userId = user?.email && (user.onboardingComplete || user.role === "admin") ? user.id : null;
+  const userId = user?.email && !user.isFaculty && (user.onboardingComplete || user.role === "admin") ? user.id : null;
   useEffect(() => {
     if (!userId || (saved.userId === userId && Date.now() - saved.at < FRESH_MS)) return;
     // Claimed before the answer arrives, so two bars never ask twice. If it

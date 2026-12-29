@@ -100,6 +100,7 @@ export const getCalendar = asyncHandler(async (req, res) => {
 });
 
 export const submitNextLevel = asyncHandler(async (req, res) => {
+  if (req.user.isFaculty) throw new ApiError(403, "Milestones are for students");
   const evaluation = await evaluateUserMilestones(req.user._id);
   if (!evaluation.leetcode.verified) {
     throw new ApiError(400, "Verify your LeetCode account before submitting a milestone");
@@ -139,8 +140,12 @@ export const submitNextLevel = asyncHandler(async (req, res) => {
 // student and admins. So does the enrollment number: result sheets list marks by it.
 export const getUserMilestones = asyncHandler(async (req, res) => {
   const username = String(req.params.username || "").toLowerCase();
-  const user = await User.findOne({ username }).select("_id email connectedPlatforms").lean();
+  const user = await User.findOne({ username }).select("_id email isFaculty connectedPlatforms").lean();
   if (!user) throw new ApiError(404, "User not found");
+  res.set("Cache-Control", "private, no-store");
+  if (user.isFaculty) {
+    return res.status(200).json(new ApiResponse(200, { actual: 0, badge: null, awards: [] }, "Milestones"));
+  }
   const isSelf = req.user && String(req.user._id) === String(user._id);
   const isAdmin = req.user?.role === "admin";
   if (isSelf) await applyHeldScores(req.user);
@@ -152,7 +157,6 @@ export const getUserMilestones = asyncHandler(async (req, res) => {
     awards: evaluation.awards.map(({ level, awardedAt }) => ({ level, awardedAt })),
   };
   const isClassmate = Boolean(req.user?.onboardingCompletedAt);
-  res.set("Cache-Control", "private, no-store");
   if (isAdmin || isClassmate) data.batchRank = await batchRank(user._id);
   if (isClassmate && !isSelf && !isAdmin) {
     data.averages = sharedAverages(await studentEvents(user._id, evaluation), evaluation.levels);
@@ -435,6 +439,7 @@ export const awardStudent = asyncHandler(async (req, res) => {
   const { id } = req.params;
   if (!isId(id)) throw new ApiError(400, "Invalid student id");
   if (id === String(req.user._id)) throw new ApiError(403, "Another admin has to pass you");
+  if (await User.exists({ _id: id, isFaculty: true })) throw new ApiError(409, "Milestones are for students");
   const evaluation = await evaluateUserMilestones(id);
   if (!evaluation) throw new ApiError(404, "Student not found");
 

@@ -215,6 +215,8 @@ function Profile() {
     );
   }
 
+  // Faculty have no milestones, and LeetCode is up to them.
+  const isFaculty = userData.lccTag === "faculty";
   const linked = userData.leetcodeUsername || userData.codeforcesUsername;
   const hasData = selected === "all"
     ? allStats && (leetcodeData || codeforcesData)
@@ -246,7 +248,7 @@ function Profile() {
       />
 
       <div ref={statsRef} className="@container w-full min-w-0 flex-1 scroll-mt-20">
-        {selected === "all" && milestone && (
+        {selected === "all" && milestone && userData.username && !isFaculty && (
           <div className="mb-10 flex flex-col gap-6 border-b border-input pb-10">
             <TrophyShelf milestone={milestone} />
             {isOwner && milestone.scores && <OwnLinks next={milestone.next} oa={milestone.scores.oa} />}
@@ -276,7 +278,7 @@ function Profile() {
           </div>
         ) : (
           <>
-            {isOwner && userData.leetcodeUsername && !userData.leetcodeVerified && selected !== "codeforces" && (
+            {isOwner && userData.leetcodeUsername && !userData.leetcodeVerified && !isFaculty && selected !== "codeforces" && (
               <div className="mb-6">
                 <LeetcodeVerifyCard handle={userData.leetcodeUsername} />
               </div>
@@ -296,10 +298,14 @@ function Profile() {
                   {linked ? "No stats yet" : "No platforms linked"}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  {!isOwner && "Stats show up here once this student's accounts have synced."}
+                  {!isOwner && isFaculty && "Stats show up here if they link LeetCode."}
+                  {!isOwner && !isFaculty && "Stats show up here once this student's accounts have synced."}
                   {isOwner && linked && "Use the sync button on your card to fetch them."}
                   {isOwner && !linked && (
-                    <Link to="/user_data" className="font-semibold text-brand">Link LeetCode or Codeforces</Link>
+                    <>
+                      {isFaculty && "This is optional. "}
+                      <Link to="/user_data" className="font-semibold text-brand">Link LeetCode or Codeforces</Link>
+                    </>
                   )}
                 </p>
               </div>

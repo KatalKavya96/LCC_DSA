@@ -42,7 +42,7 @@ export const buildLeaderboard = async ({
   }
 
   const skip = (page - 1) * limit;
-  const solvedQuestions = { "stats.totalQuestions": { $gt: 0 } };
+  const solvedQuestions = { "stats.totalQuestions": { $gt: 0 }, isFaculty: { $ne: true } };
 
   if (metric === "totalQuestions") {
     const filter = userIds ? { _id: { $in: userIds } } : solvedQuestions;
