@@ -5,7 +5,7 @@ import { buildLeaderboard, buildRoomContestLeaderboard } from "../services/leade
 import { RoomMember } from "../models/roomMember.models.js";
 import { loadRows, rankRows } from "../services/rankings.service.js";
 import { earnedLevels } from "../services/milestone.service.js";
-import { lccAdmins } from "../services/lccAdmin.service.js";
+import { lccTags } from "../services/lccTag.service.js";
 
 // Room boards for LeetCode numbers use the verified accounts only,
 // unlike the pod leaderboard. Codeforces stays as before (optional, not verified).
@@ -13,8 +13,8 @@ const VERIFIED_ROOM_METRICS = { totalQuestions: "questions", leetcodeRating: "ra
 
 async function withNameTags(entries) {
   const ids = entries.map((e) => e.userId);
-  const [levelOf, isLccAdmin] = await Promise.all([earnedLevels(ids), lccAdmins(ids)]);
-  return entries.map((e) => ({ ...e, milestone: levelOf(e.userId), lccAdmin: isLccAdmin(e.userId) }));
+  const [levelOf, lccTagFor] = await Promise.all([earnedLevels(ids), lccTags(ids)]);
+  return entries.map((e) => ({ ...e, milestone: levelOf(e.userId), lccTag: lccTagFor(e.userId) }));
 }
 
 // Kept for older clients. LeetCode metrics count verified accounts only; the

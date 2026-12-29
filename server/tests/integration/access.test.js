@@ -1,8 +1,11 @@
 // What someone can do by calling the API directly, from the browser console or
 // a script. The first test covers every route, including ones added later: a new
 // route must need a sign-in, or be named here as open.
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from "vitest";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import express from "express";
+import mongoose from "mongoose";
 import request from "supertest";
 
 vi.mock("../../src/services/contestEvent.service.js", () => ({
@@ -119,7 +122,7 @@ describe("every route", () => {
     const before = await User.findById(victim._id).lean();
     // Everything a student might hope the server copies onto an account.
     const wishes = {
-      _id: String(victim._id), userId: String(victim._id), username: "victim", email: victim.email, role: "admin", lccAdmin: true,
+      _id: String(victim._id), userId: String(victim._id), username: "victim", email: victim.email, role: "admin", isFaculty: true, lccTag: "faculty",
       isVerified: true, connectedPlatforms: [{ platform: "leetcode", username: "mine", isVerified: true }],
       stats: { totalQuestions: 9999 }, milestone: 5, level: 5, score: 100, completed: true, done: true, name: "x",
     };
@@ -201,5 +204,26 @@ describe("names on the leaderboard", () => {
     const agent = await loginAs(app, await createUser());
     const res = await agent.put("/api/v1/users/update-basic-info").send({ firstName, lastName: "" });
     expect(res.body.data.user.fullname).toBe(firstName);
+  });
+});
+
+describe("set-role.js", () => {
+  it("makes an account faculty with admin access, and takes both away again", async () => {
+    const user = await createUser({ role: "student" });
+    const setRole = (role) => promisify(execFile)(process.execPath, ["src/scripts/set-role.js", user.email, role], {
+      env: { ...process.env, MONGO_URL: `${inject("mongoUri").replace(/\/$/, "")}/${mongoose.connection.name}` },
+    });
+    const saved = async () => (({ role, isFaculty }) => ({ role, isFaculty }))(await User.findById(user._id).lean());
+    const adminStatus = async () => (await (await loginAs(app, user)).get("/api/v1/admin/overview")).status;
+
+    expect(await adminStatus()).toBe(403);
+    await setRole("faculty");
+    expect(await saved()).toEqual({ role: "admin", isFaculty: true });
+    expect(await adminStatus()).toBe(200);
+    await setRole("admin");
+    expect(await saved()).toEqual({ role: "admin", isFaculty: false });
+    await setRole("student");
+    expect(await saved()).toEqual({ role: "student", isFaculty: false });
+    expect(await adminStatus()).toBe(403);
   });
 });

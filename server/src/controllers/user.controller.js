@@ -12,11 +12,11 @@ import {
   normalizeHandle,
   sameHandle,
 } from "../utils/handles.js";
-import { lccAdmins } from "../services/lccAdmin.service.js";
+import { lccTags } from "../services/lccTag.service.js";
 
 // What anyone may see about a student. Email, sign-in details and onboarding
 // state stay private to the student and admins. Whether someone is an LCC admin
-// is public, and is added as `lccAdmin`.
+// or faculty is public, and is added as `lccTag`.
 const PUBLIC_FIELDS =
   "username fullname avatar bio education.graduationYear connectedPlatforms.platform connectedPlatforms.username connectedPlatforms.isVerified createdAt";
 
@@ -158,9 +158,9 @@ const updateBasicInfo = asyncHandler(async (req, res) => {
     );
 });
 
-const withAdminTag = async (user) => {
-  const isLccAdmin = await lccAdmins([user._id]);
-  return { ...user.toJSON(), lccAdmin: isLccAdmin(user._id) };
+const withLccTag = async (user) => {
+  const lccTagFor = await lccTags([user._id]);
+  return { ...user.toJSON(), lccTag: lccTagFor(user._id) };
 };
 
 // The owner and admins get the full record; everyone else gets PUBLIC_FIELDS.
@@ -184,14 +184,14 @@ const getBasicInfo = asyncHandler(async (req, res) => {
   }
   return res
     .status(200)
-    .json(new ApiResponse(200, { user: await withAdminTag(user) }, "Basic info fetched successfully"));
+    .json(new ApiResponse(200, { user: await withLccTag(user) }, "Basic info fetched successfully"));
 });
 
 const getUserData = asyncHandler(async (req, res) => {
   const user = await findProfile(req.params.username, req.user);
   return res
     .status(200)
-    .json(new ApiResponse(200, { user: await withAdminTag(user) }, "User data fetched successfully"));
+    .json(new ApiResponse(200, { user: await withLccTag(user) }, "User data fetched successfully"));
 });
 
 export { updateBasicInfo, getBasicInfo, getUserData, completeOnboarding };

@@ -6,7 +6,7 @@ import { SheetTopic } from "../models/sheetTopic.models.js";
 import { SheetQuestion } from "../models/sheetQuestion.models.js";
 import { fetchRecentLeetcodeAccepted } from "../services/leetcode.service.js";
 import { earnedLevels } from "../services/milestone.service.js";
-import { lccAdmins } from "../services/lccAdmin.service.js";
+import { lccTags } from "../services/lccTag.service.js";
 import {
   contestStandings,
   difficulties,
@@ -199,12 +199,12 @@ export const getContestLeaderboard = asyncHandler(async (req, res) => {
     : await RoomContestSolve.find({ contestId: contest._id }).lean();
   const standings = contestStandings(solves);
   const ids = standings.map((s) => s.userId);
-  const [levelOf, isLccAdmin] = await Promise.all([earnedLevels(ids), lccAdmins(ids)]);
+  const [levelOf, lccTagFor] = await Promise.all([earnedLevels(ids), lccTags(ids)]);
   res.set("Cache-Control", "private, no-store");
   return res.json(new ApiResponse(200, {
     contest: summary({ ...contest, questionCount: contest.questions.length }),
     questions: serverNow < +contest.startsAt ? [] : contest.questions,
-    standings: standings.map((s) => ({ ...s, milestone: levelOf(s.userId), lccAdmin: isLccAdmin(s.userId) })),
+    standings: standings.map((s) => ({ ...s, milestone: levelOf(s.userId), lccTag: lccTagFor(s.userId) })),
     canEndContest: canEndContest(membership, contest, req.user._id),
     verifiedQuestionIds: solves
       .filter(({ userId }) => userId.equals(req.user._id))

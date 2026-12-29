@@ -103,7 +103,7 @@ function Row({ e, column, highlight }) {
       </td>
       <td className="py-4 max-w-0 w-full">
         <Link to={`/workspace/profile/${e.username}`} className="flex items-center min-w-0 font-medium">
-          <StudentName name={name} level={e.badge?.level} admin={e.lccAdmin} />
+          <StudentName name={name} level={e.badge?.level} lccTag={e.lccTag} />
         </Link>
         <span className="block text-xs text-subtle-foreground">
           <span className="break-words">@{e.username}{e.graduationYear ? ` · ${batchLabel(e.graduationYear)}` : ""}</span>

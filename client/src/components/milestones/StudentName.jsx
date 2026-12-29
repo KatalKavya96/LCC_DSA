@@ -2,19 +2,21 @@ import MilestoneBadge from "./MilestoneBadge";
 import { milestoneColor } from "../../lib/milestoneColor";
 import "./milestones.css";
 
-export function LccAdminTag() {
+const TAGS = { admin: "LCC Admin", faculty: "LCC Faculty" };
+
+export function LccTag({ tag }) {
   return (
-    <span className="shrink-0 whitespace-nowrap rounded bg-brand/15 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-brand">LCC Admin</span>
+    <span className="shrink-0 whitespace-nowrap rounded bg-brand/15 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-brand">{TAGS[tag]}</span>
   );
 }
 
 // A student's name the way the whole site shows it. `level` is the approved
 // milestone, never the predicted one, which only the student and admins see.
 // The badge says the level too, so it doesn't depend on colour or movement.
-// `admin` adds the LCC Admin tag, so people can see who runs LCC DSA.
+// `lccTag` ("admin" or "faculty") adds a tag, so people can see who runs LCC DSA.
 // `full` wraps a long name instead of cutting it off.
-export default function StudentName({ name, level = 0, badge = true, admin = false, full = false, className = "" }) {
-  const tag = admin && <LccAdminTag />;
+export default function StudentName({ name, level = 0, badge = true, lccTag = null, full = false, className = "" }) {
+  const tag = TAGS[lccTag] && <LccTag tag={lccTag} />;
   const fit = full ? "break-words" : "truncate";
   if (!level) {
     if (!tag) return <span className={`${fit} ${className}`}>{name}</span>;

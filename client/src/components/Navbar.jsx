@@ -51,6 +51,7 @@ function Navbar() {
 
   const isLoggedIn = user && user.email;
 
+  const lccTag = user?.role !== "admin" ? null : user.isFaculty ? "faculty" : "admin";
   const displayName = user?.firstName ? `${user.firstName} ${user.lastName}` : user?.name || "User";
 
   const initials = (() => {
@@ -139,7 +140,7 @@ function Navbar() {
               <div className="absolute right-0 mt-2 w-72 bg-card border border-border rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
                 <div className="px-4 py-3 border-b border-border">
                   <p className="text-foreground text-sm font-semibold truncate">
-                    <StudentName name={displayName} level={user.milestone} admin={user.role === "admin"} />
+                    <StudentName name={displayName} level={user.milestone} lccTag={lccTag} />
                   </p>
                   <p className="text-subtle-foreground text-xs truncate mt-0.5">
                     {user.email}
@@ -250,7 +251,7 @@ function Navbar() {
                 <ProgressAvatar initials={initials} progress={progress} />
                 <div className="min-w-0">
                   <p className="text-foreground text-sm font-semibold truncate">
-                    <StudentName name={displayName} level={user.milestone} admin={user.role === "admin"} />
+                    <StudentName name={displayName} level={user.milestone} lccTag={lccTag} />
                   </p>
                   <p className="text-subtle-foreground text-xs truncate">{user.email}</p>
                 </div>
