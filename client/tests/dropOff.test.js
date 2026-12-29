@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { dropOffLists } from "../src/lib/dropOff.js";
+import { dropOffLists, dropOffRates, missedRate, stopText } from "../src/lib/dropOff.js";
 
 const stage = { id: "1:contest", level: 1, kind: "contest", passMark: 70, from: 10, sat: 6, passed: 2 };
-const person = (name, stop, home = [], unknown = []) => ({ name, email: `${name}@x`, enrollmentNo: "", group: "", stop: stop && { stage: "1:contest", ...stop }, home, unknown });
+const person = (name, stop, home = [], unknown = []) => ({ name, email: `${name}@x`, enrollmentNo: "", group: "", needed: 2, sat: 1, stop: stop && { stage: "1:contest", ...stop }, home, unknown });
 const near = person("near", { step: "pass", reason: "stopped", best: 62.5, attempts: [
   { title: "C1", percent: 62.5, attendance: "present" }, { title: "C2", percent: null, attendance: "absent" }] });
 const far = person("far", { step: "pass", reason: "tried", best: 0, attempts: [{ title: "C1", percent: 0, attendance: "present" }] });
@@ -10,7 +10,7 @@ const oaOnly = person("oa", null, [{ eventId: "o1", title: "OA 1", score: 40, ma
 
 describe("the drop-off page", () => {
   it("lists the closest to passing first, with what happened each time", () => {
-    const [sit, pass] = dropOffLists({ stages: [stage], students: [far, near, oaOnly] });
+    const [, sit, pass] = dropOffLists({ stages: [stage], students: [far, near, oaOnly] });
     expect(sit.students).toEqual([]);
     expect(pass.students).toEqual([near, far]);
     expect(pass.describe(near)).toEqual({ line: "Best is 62.5%, 7.5 short of 70%", detail: "C1: 62.5% (Class) · C2: Absent" });
@@ -26,5 +26,30 @@ describe("the drop-off page", () => {
     const noPlace = person("unknown", null, [], [{ eventId: "o3", title: "OA 3", score: 10, maxScore: 50 }]);
     expect(dropOffLists({ stages: [], students: [noPlace] }).map((l) => [l.id, l.students.length])).toEqual([["home", 0], ["unknown", 1]]);
     expect(dropOffLists({ stages: [], students: [] })).toEqual([]);
+  });
+
+  it("works out the usual loss at a step and the loss from start to end", () => {
+    const steps = [
+      { id: "all", count: 100, from: 100, lost: 0 },
+      { id: "a", count: 50, from: 100, lost: 50, lostText: "x" },
+      { id: "b", count: 40, from: 50, lost: 10, lostText: "x" },
+      { id: "c:from", count: 41, from: 41, lost: 0 },
+      { id: "c", count: 10, from: 40, lost: 30, lostText: "x" },
+    ];
+    const { average, overall } = dropOffRates(steps);
+    expect(average).toBeCloseTo((50 + 20 + 75) / 3);
+    expect(overall).toBeCloseTo(90);
+    expect(dropOffRates(steps.slice(0, 1))).toEqual({ average: null, overall: null });
+  });
+
+  it("starts with everyone, most missed first, and says where each one is", () => {
+    const came = { ...person("came", null), needed: 1, sat: 1 };
+    const never = { ...person("never", { step: "sit", reason: "none", best: null, attempts: [] }), needed: 2, sat: 0 };
+    const [everyone] = dropOffLists({ stages: [stage], students: [came, near, never] });
+    expect(everyone.students.map((s) => s.name)).toEqual(["never", "near", "came"]);
+    expect(everyone.describe(never)).toEqual({ line: "Sat 0 of 2, 100% missed", detail: "Didn't sit the M1 contest" });
+    expect(everyone.filters.map((f) => [f.id, f.count])).toEqual([["missed", 2], ["came", 1]]);
+    expect(stopText(null, [stage])).toBe("Passed everything held so far");
+    expect(missedRate({ needed: 0, sat: 0 })).toBeNull();
   });
 });

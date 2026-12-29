@@ -52,7 +52,7 @@ export default function WorkspaceSidebar({ collapsed, setCollapsed }) {
           </EventRing>
         )}
         {others.map(item)}
-        {user?.role === "admin" && item(adminItem)}
+        {user?.role === "admin" && !user.isFaculty && item(adminItem)}
       </nav>
 
       <div className="space-y-1 p-3">

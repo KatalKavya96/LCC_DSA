@@ -1,17 +1,15 @@
 import { useContext } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { UserContext } from "../../context/UserContext";
-import { adminItem, isLit, navItems } from "./navItems";
+import { isLit, navItems } from "./navItems";
 
 // The menu on phones and tablets, where the sidebar doesn't fit.
 export default function BottomBar() {
   const { user } = useContext(UserContext);
   const { pathname } = useLocation();
-  // Admin takes the place Progress has for students, so there are always five.
-  const items = [...navItems(user), ...(user?.isFaculty ? [adminItem] : [])];
   return (
-    <nav aria-label="Workspace" className="bottom-bar fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t border-border bg-background xl:hidden">
-      {items.map((item) => {
+    <nav aria-label="Workspace" className="bottom-bar fixed inset-x-0 bottom-0 z-40 grid h-16 auto-cols-fr grid-flow-col border-t border-border bg-background xl:hidden">
+      {navItems(user).map((item) => {
         const { icon: Icon, label, to } = item;
         const lit = isLit(item, pathname);
         return (

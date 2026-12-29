@@ -12,14 +12,14 @@ function Steps({ steps, stages }) {
         {biggest.lost ? `Biggest drop: ${biggest.lost} of ${biggest.from} ${biggest.lostText}` : "Nobody has dropped off yet"}
       </h2>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Percentages are of all {total} students. Attempts from home don&apos;t count.
+        Percentages beside the bars are of all {total} students. Attempts from home don&apos;t count.
       </p>
       <ol className="mt-7 flex flex-col gap-5">
         {steps.map((s) => (
           <li key={s.id} className="grid gap-x-6 gap-y-2 md:grid-cols-[13rem_1fr] md:items-center">
             <div className="flex items-baseline justify-between gap-4 text-sm md:block">
               <p className="font-medium">{s.label}</p>
-              {s.lost > 0 && <p className="text-xs text-subtle-foreground md:mt-0.5">{s.lost} fewer</p>}
+              {s.lost > 0 && <p className="text-xs text-subtle-foreground md:mt-0.5">{s.lost} fewer, {share(s.lost, s.from)} drop-off</p>}
             </div>
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">

@@ -83,7 +83,7 @@ function Navbar() {
       to: `/workspace/profile/${user?.username ?? ""}`,
     },
     { icon: Settings, label: "Settings", to: "/user_data" },
-    ...(user?.role === "admin" ? [{ icon: ShieldCheck, label: "Admin", to: "/workspace/admin" }] : []),
+    ...(user?.role === "admin" && !user.isFaculty ? [{ icon: ShieldCheck, label: "Admin", to: "/workspace/admin" }] : []),
   ];
 
   // Only students with a milestone have effects to switch off.

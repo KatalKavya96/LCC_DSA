@@ -3,7 +3,8 @@ import { JUSPAY_PATH, driveIsOver } from "../../lib/juspay";
 
 // The student menu. `match` keeps an entry lit on every page that belongs to it.
 // Settings and Admin are apart from these, and so is Juspay OA until its day.
-// Faculty have no milestones of their own, so they have no Progress.
+// Faculty have no milestones of their own, so they have no Progress, and the
+// admin page is their Home.
 export const adminItem = { icon: ShieldCheck, label: "Admin", to: "/workspace/admin" };
 
 export const navItems = ({ username = "", isFaculty = false } = {}) => [

@@ -30,9 +30,13 @@ const best = (attempts) => attempts.reduce((max, a) => (max === null || a.percen
 //         "none"     no result at all
 //   pass: "stopped"  missed the latest one after not passing
 //         "tried"    sat the latest one and is still below the pass mark
+//
+// `turnout` has { needed, sat } for each student: how many contests and mocks
+// were held while they still needed them, and how many of those they sat.
 export function followBatch({ levels, events, students }) {
   const stages = [];
   const stops = new Map();
+  const turnout = new Map(students.map((s) => [s.key, { needed: 0, sat: 0 }]));
   let group = students;
 
   for (const { level, criteria } of levels) {
@@ -64,9 +68,12 @@ export function followBatch({ levels, events, students }) {
 
         // Someone who has already passed doesn't need the next one, so it
         // isn't held against them.
+        const came = turnout.get(student.key);
         for (const [i, attempt] of attempts.entries()) {
           const row = stage.events[i];
           row.expected += 1;
+          came.needed += 1;
+          if (sat.includes(attempt)) came.sat += 1;
           row[attempt.attendance ?? "none"] += 1;
           if (sat.includes(attempt) && attempt.percent >= minPercent) {
             row.passed += 1;
@@ -93,7 +100,7 @@ export function followBatch({ levels, events, students }) {
       group = passers;
     }
   }
-  return { total: students.length, stages, stops };
+  return { total: students.length, stages, stops, turnout };
 }
 
 export const stageName = ({ level, kind }) => `M${level} ${kind}`;
@@ -134,7 +141,7 @@ export async function loadBatch() {
   const people = new Map();
   const person = (email) => {
     if (!people.has(email)) {
-      people.set(email, { key: email, email, userId: null, leetcode: null, name: "", enrollmentNo: "", group: "", graduationYear: null, awarded: new Set(), results: new Map() });
+      people.set(email, { key: email, email, userId: null, username: "", leetcode: null, name: "", enrollmentNo: "", group: "", graduationYear: null, awarded: new Set(), results: new Map() });
     }
     return people.get(email);
   };
@@ -144,6 +151,7 @@ export async function loadBatch() {
   for (const u of users) {
     const p = person(u.email);
     p.userId = u._id;
+    p.username = u.username;
     p.leetcode = u.connectedPlatforms?.find((c) => c.platform === "leetcode") ?? null;
     p.name = u.fullname || p.name || u.username;
     p.graduationYear = u.education?.graduationYear ?? p.graduationYear;
@@ -165,20 +173,4 @@ export async function loadBatch() {
   const events = allEvents.filter((e) => withResults.has(String(e._id)));
   const students = [...people.values()];
   return { levels, events, students, ...followBatch({ levels, events, students }) };
-}
-
-export async function batchDropOff() {
-  const { events, students, total, stages, stops } = await loadBatch();
-  const rows = students.flatMap(({ email, userId, name, enrollmentNo, group, graduationYear, results }) => {
-    // Every kind, OA mocks included, whatever the student has passed since.
-    const taken = (place) => events.flatMap((e) => {
-      const result = results.get(String(e._id));
-      return placeOf(result) === place ? [{ eventId: e._id, title: e.title, score: result.score, maxScore: e.maxScore }] : [];
-    });
-    const home = taken("home");
-    const unknown = taken("unknown");
-    const stop = stops.get(email) ?? null;
-    return stop || home.length || unknown.length ? [{ email, userId, name, enrollmentNo, group, graduationYear, stop, home, unknown }] : [];
-  });
-  return { total, joined: students.filter((s) => s.userId).length, steps: stepsOf({ total, stages }), stages, students: rows };
 }

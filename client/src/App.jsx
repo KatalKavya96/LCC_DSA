@@ -39,8 +39,6 @@ const Assignments = lazy(() => import("./pages/assignments/Assignments.jsx"));
 const AdminConsole = lazy(() => import("./pages/admin/AdminConsole.jsx"));
 const Practice = lazy(() => import("./pages/practice/Practice.jsx"));
 
-const FacultyHome = lazy(() => import("./pages/Workspace/FacultyHome.jsx"));
-
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
     <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-brand" />
@@ -84,7 +82,11 @@ const ProtectedRoute = ({ children, skipOnboarding = false }) => {
 // The server enforces admin access on every request; this only hides the page.
 const AdminRoute = ({ children }) => {
   const { user } = useContext(UserContext);
+  const { search } = useLocation();
   if (user?.role !== "admin") return <Navigate to="/workspace" replace />;
+  // For faculty this page is Home. The rest of the address is kept, because
+  // Google sends an admin back here in the middle of a marks sync.
+  if (user.isFaculty) return <Navigate to={`/workspace${search}`} replace />;
   return children;
 };
 
@@ -96,7 +98,7 @@ const StudentRoute = ({ children }) => {
 
 const HomePage = () => {
   const { user } = useContext(UserContext);
-  return user?.isFaculty ? <FacultyHome /> : <WorkspaceHome />;
+  return user?.isFaculty ? <AdminConsole /> : <WorkspaceHome />;
 };
 
 const PublicRoute = ({ children }) => {

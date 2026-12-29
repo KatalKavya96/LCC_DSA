@@ -134,13 +134,20 @@ describe("where the batch drops off", () => {
     await EventScore.create({ eventId: oa._id, userId: joined._id, kind: "oa", score: 55, percent: 55, attendance: "home" });
     await HeldScore.create({ eventId: contest._id, email: `later@${D}`, score: 45, attendance: "home" });
 
-    const { total, stages, students } = (await (await admin()).get("/api/v1/admin/students/drop-off")).body.data;
+    const { total, joined: signedUp, average, stages, events, students } = (await (await admin()).get("/api/v1/admin/students/drop-off")).body.data;
     expect(total).toBe(3); // the admin isn't on the list and has no scores
     expect(stages).toMatchObject([{ id: "1:contest", passMark: 70, from: 3, sat: 1, passed: 1, events: [{ expected: 3, present: 1, home: 1, unknown: 0, none: 1 }] }]);
     const byName = Object.fromEntries(students.map((s) => [s.name, s]));
     expect(byName.Joined).toMatchObject({ userId: String(joined._id), enrollmentNo: "9999010001", stop: null, home: [{ title: "OA 1", score: 55, maxScore: 100 }] });
     expect(byName.Later).toMatchObject({ userId: null, stop: { step: "sit", reason: "home", best: 90 }, home: [{ title: "C1", score: 45, maxScore: 50 }] });
     expect(byName.Silent).toMatchObject({ stop: { step: "sit", reason: "none", best: null }, home: [] });
+
+    // The OA and the mark from home stay out of the averages.
+    expect({ signedUp, average }).toEqual({ signedUp: 1, average: 80 });
+    expect(events).toMatchObject([{ title: "C1", passMark: 70, took: 1 }, { title: "OA 1", passMark: null, took: 1 }]);
+    expect(byName.Joined).toMatchObject({ username: joined.username, average: 80, needed: 1, sat: 1, results: [{ percent: 80, place: "present" }, { percent: 55, place: "home" }] });
+    expect(byName.Later).toMatchObject({ average: null, needed: 1, sat: 0, results: [{ percent: 90, place: "home" }] });
+    expect(byName.Silent).toMatchObject({ average: null, results: [] });
   });
 });
 
