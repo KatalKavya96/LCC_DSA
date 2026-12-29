@@ -69,3 +69,19 @@ export function toRosterRows(rows) {
   });
   return { ok: students.filter((s) => s.email), skipped: students.filter((s) => !s.email).length };
 }
+
+// Writes a file to download. Students choose their own names, and a spreadsheet
+// runs a cell that starts with one of these as a formula, so it gets a leading
+// quote. The same rules as server/src/utils/csv.js.
+function cell(value) {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "number") return String(value);
+  const text = String(value);
+  const safe = /^\s*[=+\-@]/.test(text) || /^[\t\r]/.test(text) ? `'${text}` : text;
+  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+}
+
+// `columns` is [[title, read]]. The first mark makes Excel read names in UTF-8.
+export const toCsv = (columns, rows) =>
+  `\uFEFF${[columns.map(([title]) => title), ...rows.map((r) => columns.map(([, read]) => read(r)))]
+    .map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`;

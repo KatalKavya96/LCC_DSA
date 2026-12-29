@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { missedRate, stopText } from "../../lib/dropOff.js";
 import { heldOn, PLACES } from "../../lib/scores.js";
 import { card, ghost, percent, primary } from "./ui.js";
+import StudentNotes from "./StudentNotes.jsx";
 import StudentDetail from "./StudentDetail.jsx";
 
 const Fact = ({ label, value }) => (
@@ -52,6 +53,8 @@ function StudentScores({ student: s, batch, onClose, onChanged }) {
             Only contests they still needed are counted as sat or missed. A milestone contest taken from home counts as missed, and OAs aren&apos;t in the average.
           </p>
         </section>
+
+        <StudentNotes student={s} onChanged={onChanged} />
 
         <section className={`${card} p-0`} aria-label="Every result">
           <h3 className="px-6 pb-3 pt-5 font-semibold">Every result</h3>

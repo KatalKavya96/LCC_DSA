@@ -8,6 +8,9 @@ const announcementSchema = new Schema(
     text: { type: String, required: true, trim: true, maxlength: MAX_ANNOUNCEMENT_LENGTH },
     // The last day it shows, as YYYY-MM-DD in India's time. null: until removed.
     lastDay: { type: String, default: null },
+    // Only for students whose highest milestone is this one, 0 for none yet.
+    // null: for everyone.
+    level: { type: Number, min: 0, max: 5, default: null },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
   },
   { timestamps: true },

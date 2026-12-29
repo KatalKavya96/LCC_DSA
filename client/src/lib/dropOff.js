@@ -37,6 +37,16 @@ export function stopText(stop, stages) {
   return `${stop.step === "sit" ? "Didn't sit" : "Didn't pass"} the ${stageName(stages.find((s) => s.id === stop.stage))}`;
 }
 
+// Splits the students who needed a contest by whether they passed and, if not,
+// whether they still come.
+export function stageSplit({ id, from, sat, passed }, students) {
+  const stopped = students.filter((s) => s.stop?.stage === id && s.stop.reason === "stopped").length;
+  return { passed, tried: sat - passed - stopped, stopped, never: from - sat };
+}
+
+// A mark this close below the pass mark, in percentage points, just missed it.
+export const NEAR = 10;
+
 const countBy = (items, ids) => ids.map((id) => ({ ...id, count: items(id.id) })).filter((f) => f.count);
 const byBest = (a, b) => (b.stop.best ?? -1) - (a.stop.best ?? -1) || (a.name || a.email).localeCompare(b.name || b.email);
 
@@ -44,6 +54,7 @@ function stopList(stage, step, students) {
   const name = stageName(stage);
   const inList = students.filter((s) => s.stop?.stage === stage.id && s.stop.step === step).sort(byBest);
   const sit = step === "sit";
+  const matches = (s, id) => (id === "near" ? s.stop.best >= stage.passMark - NEAR : s.stop.reason === id);
   return {
     id: `${stage.id}:${step}`,
     label: sit ? `Didn't sit the ${name}` : `Didn't pass the ${name}`,
@@ -52,10 +63,10 @@ function stopList(stage, step, students) {
       : `Sat the ${name} but are still below ${stage.passMark}%. Closest to passing first.`,
     students: inList,
     filters: countBy(
-      (id) => inList.filter((s) => s.stop.reason === id).length,
-      Object.entries(REASONS).map(([id, label]) => ({ id, label })),
+      (id) => inList.filter((s) => matches(s, id)).length,
+      [...(sit ? [] : [{ id: "near", label: `Just missed, within ${NEAR}` }]), ...Object.entries(REASONS).map(([id, label]) => ({ id, label }))],
     ),
-    matches: (s, id) => s.stop.reason === id,
+    matches,
     describe: ({ stop }) => ({
       line: sit ? REASONS[stop.reason] : `Best is ${stop.best}%, ${round(stage.passMark - stop.best)} short of ${stage.passMark}%`,
       detail: stop.attempts.map(attemptText).join(" · "),

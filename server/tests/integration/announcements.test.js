@@ -4,6 +4,7 @@ import request from "supertest";
 process.env.SHARED_CACHE_MS = "60000"; // on, as in production, to check that a change clears it
 const { default: app } = await import("../../src/app.js");
 const { Announcement } = await import("../../src/models/announcement.models.js");
+const { MilestoneAward } = await import("../../src/models/milestone.models.js");
 const { AuditLog } = await import("../../src/models/auditLog.models.js");
 const { connectTestDb, resetDb, disconnectTestDb, createUser, loginAs } = await import("../helpers.js");
 
@@ -43,6 +44,25 @@ describe("announcements", () => {
 
     const actions = (await AuditLog.find({ targetId: _id }).sort({ at: 1 }).lean()).map((a) => a.action);
     expect(actions).toEqual(["announcement.create", "announcement.update", "announcement.delete"]);
+  });
+
+  it("can be for the students at one milestone only", async () => {
+    const top = await createUser();
+    for (const level of [1, 2]) await MilestoneAward.create({ userId: top._id, level, submissionId: top._id, approvedBy: top._id });
+    const m2 = await loginAs(app, top);
+    const faculty = await loginAs(app, await createUser({ role: "admin", isFaculty: true }));
+    await post({ text: "Everyone" });
+    await post({ text: "No milestone yet", level: 0 });
+    await post({ text: "At M1", level: 1 });
+    await post({ text: "At M2", level: 2 });
+    expect(await texts()).toEqual(["No milestone yet", "Everyone"]);
+    expect(await texts(m2)).toEqual(["At M2", "Everyone"]);
+    expect(await texts(faculty)).toEqual(["Everyone"]);
+    expect((await student.get(API)).body.data.announcements[0]).not.toHaveProperty("level");
+
+    const [{ _id }] = (await admin.get(ADMIN)).body.data.announcements;
+    await admin.patch(`${ADMIN}/${_id}`).send({ text: "Now for all" });
+    expect(await texts()).toEqual(["Now for all", "No milestone yet", "Everyone"]);
   });
 
   it("can only be posted, edited, removed or listed in full by an admin", async () => {
@@ -87,6 +107,7 @@ describe("announcements", () => {
   it.each([
     [{}], [{ text: "   " }], [{ text: ["a"] }], [{ text: "a".repeat(501) }],
     [{ text: "a", lastDay: "2020-01-01" }], [{ text: "a", lastDay: "2027-02-31" }], [{ text: "a", lastDay: 5 }], [{ text: "a", lastDay: "soon" }],
+    [{ text: "a", level: 6 }], [{ text: "a", level: "1" }], [{ text: "a", level: 1.5 }],
   ])("refuses %j", async (body) => {
     expect((await post(body)).status).toBe(400);
     expect(await texts()).toEqual([]);

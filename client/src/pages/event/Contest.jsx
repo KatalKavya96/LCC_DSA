@@ -7,7 +7,7 @@ import PageHeader from "../../components/PageHeader";
 import { calendarEntries, countdownTo, daysUntil } from "../../lib/contests";
 
 // Visitors see LeetCode's contests only. `withMilestones` adds every milestone
-// contest that has a date in Admin > Contest dates.
+// contest that has a date in Admin > Manage > Contest dates.
 export default function Contest({ withMilestones = false }) {
   const [milestones, setMilestones] = useState([]);
   const [contests, setContests] = useState([]);

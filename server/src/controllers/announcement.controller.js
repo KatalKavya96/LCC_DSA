@@ -4,6 +4,7 @@ import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import { recordAudit } from "../utils/audit.js";
 import { remember } from "../utils/remember.js";
+import { MilestoneAward } from "../models/milestone.models.js";
 import { Announcement, MAX_ANNOUNCEMENT_LENGTH } from "../models/announcement.models.js";
 
 // Students are in India, the server's clock is not. en-CA writes YYYY-MM-DD,
@@ -19,7 +20,7 @@ const isDay = (value) => {
 // Every student's home page asks for these, so they are read from the database
 // once a minute at most. Saving a change clears it, so students see it at once.
 const allAnnouncements = remember(() =>
-  Announcement.find().select("text lastDay createdAt").sort({ createdAt: -1 }).lean());
+  Announcement.find().select("text lastDay level createdAt").sort({ createdAt: -1 }).lean());
 
 function readBody(body) {
   const text = typeof body?.text === "string" ? body.text.replace(/\r\n?/g, "\n").trim() : "";
@@ -30,17 +31,30 @@ function readBody(body) {
   const lastDay = body.lastDay || null;
   if (lastDay && !isDay(lastDay)) throw new ApiError(400, "The last day isn't a valid date");
   if (lastDay && lastDay < todayInIndia()) throw new ApiError(400, "The last day has already passed. Pick a later one or leave it empty.");
-  return { text, lastDay };
+  const level = body.level ?? null;
+  if (level !== null && !(Number.isInteger(level) && level >= 0 && level <= 5)) throw new ApiError(400, "Choose who it is for from the list");
+  return { text, lastDay, level };
 }
 
 const checkId = (id) => {
   if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid announcement id");
   return id;
 };
-const forAudit = ({ text, lastDay }) => ({ text, lastDay });
+const forAudit = ({ text, lastDay, level = null }) => ({ text, lastDay, level });
+
+// The student's highest milestone. Faculty have none, so only what is for
+// everyone reaches them.
+async function levelOf({ _id, isFaculty }) {
+  if (isFaculty) return null;
+  const top = await MilestoneAward.findOne({ userId: _id }).sort({ level: -1 }).select("level").lean();
+  return top?.level ?? 0;
+}
 
 export const listLiveAnnouncements = asyncHandler(async (req, res) => {
-  const announcements = (await allAnnouncements()).filter(isLive);
+  const live = (await allAnnouncements()).filter(isLive);
+  const own = live.some((a) => a.level != null) ? await levelOf(req.user) : null;
+  const announcements = live.filter((a) => a.level == null || a.level === own)
+    .map(({ _id, text, lastDay, createdAt }) => ({ _id, text, lastDay, createdAt }));
   return res.status(200).json(new ApiResponse(200, { announcements }, "Announcements"));
 });
 

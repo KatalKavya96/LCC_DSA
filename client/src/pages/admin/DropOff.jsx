@@ -6,7 +6,10 @@ import { batchLabel } from "../../lib/batch.js";
 import { dropOffLists, dropOffRates } from "../../lib/dropOff.js";
 import { PLACES } from "../../lib/scores.js";
 import { card, input, ghost, percent, share } from "./ui.js";
+import Attended from "./Attended.jsx";
+import DownloadList from "./DownloadList.jsx";
 import Empty from "./Empty.jsx";
+import NoteLine from "./NoteLine.jsx";
 import Steps from "./Steps.jsx";
 
 const PAGE = 50;
@@ -58,6 +61,7 @@ function StudentRow({ student: s, line, detail, onOpen }) {
           <span className="block break-words text-xs text-subtle-foreground">
             {[s.name && s.email, s.enrollmentNo, s.group, batchLabel(s.graduationYear), !s.userId && "Not joined yet"].filter(Boolean).join(" · ")}
           </span>
+          <NoteLine notes={s.notes} />
         </span>
         <span className="min-w-0 text-sm">
           <span className="block break-words">{line}</span>
@@ -108,11 +112,22 @@ function FollowUp({ lists, onOpen }) {
         <button onClick={copyEmails} disabled={!students.length} className={`${ghost} inline-flex items-center gap-2`}>
           <Copy size={14} /> Copy emails
         </button>
+        <DownloadList
+          name={list.label}
+          students={students}
+          columns={[
+            ["Now", (s) => list.describe(s).line],
+            ["Details", (s) => list.describe(s).detail],
+            ["Average %", (s) => s.average],
+            ["Sat", (s) => s.sat],
+            ["Needed", (s) => s.needed],
+          ]}
+        />
       </div>
       <div className={`${card} p-0`}>
         {!students.length ? <Empty>{list.students.length ? "No students match." : "Nobody here right now."}</Empty> : (
           <ul>
-            {students.slice(0, shown).map((s) => <StudentRow key={s.email} student={s} {...list.describe(s)} onOpen={() => onOpen(s)} />)}
+            {students.slice(0, shown).map((s) => <StudentRow key={s.email} student={s} {...list.describe(s)} onOpen={() => onOpen(s.email)} />)}
           </ul>
         )}
       </div>
@@ -152,6 +167,7 @@ function DropOff({ batch, onOpen }) {
               </p>
             )}
           </section>
+          <Attended stages={stages} students={batch.students} />
           <Steps steps={steps} stages={stages} />
           <Attendance stages={stages} />
         </>

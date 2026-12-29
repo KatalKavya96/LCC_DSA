@@ -2,7 +2,15 @@
 // `?tab=`, so Back from a profile returns to it.
 export const TABS = [
   { id: "milestones", label: "Milestones" },
-  { id: "contests", label: "Contest scores" },
+  { id: "attention", label: "Needs attention" },
+  {
+    id: "scores",
+    label: "Contest scores",
+    tabs: [
+      { id: "contests", label: "Contests" },
+      { id: "juspay", label: "Juspay readiness" },
+    ],
+  },
   { id: "dropoff", label: "Drop-off" },
   { id: "reviews", label: "Reviews" },
   {
@@ -10,7 +18,6 @@ export const TABS = [
     label: "Students",
     tabs: [
       { id: "accounts", label: "All accounts" },
-      { id: "help", label: "Needs help" },
       { id: "assignments", label: "Assignments" },
     ],
   },

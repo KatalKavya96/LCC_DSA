@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { contestRows, latestEvent } from "../../lib/contestScores.js";
+import { NEAR } from "../../lib/dropOff.js";
 import { heldOn, PLACES } from "../../lib/scores.js";
-import { card, ghost, percent, share } from "./ui.js";
+import { card, ghost, input, percent, share } from "./ui.js";
 import Empty from "./Empty.jsx";
+import DownloadList from "./DownloadList.jsx";
 import SearchBox from "./SearchBox.jsx";
 import Spread from "./Spread.jsx";
 
@@ -78,19 +80,21 @@ function Row({ row: { student: s, result, passed }, maxScore, onOpen }) {
 function ContestScores({ batch, onOpen }) {
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
+  const [only, setOnly] = useState("");
   const [shown, setShown] = useState(PAGE);
   const { events, students } = batch;
   if (!events.length) return <div className={card}><Empty>This fills in once a contest, mock or OA has scores.</Empty></div>;
 
   const event = events.find((e) => e._id === params.get("contest")) ?? latestEvent(events);
-  const { rows, passed } = contestRows(event, students, query);
+  const { rows, passed, near, below } = contestRows(event, students, { query, only });
+  const hasPassMark = event.passMark != null;
 
   return (
     <div className="flex flex-col gap-6">
       <Contests
         events={events}
         chosen={event._id}
-        onChoose={(contest) => { setParams({ tab: "contests", contest }, { replace: true }); setQuery(""); setShown(PAGE); }}
+        onChoose={(contest) => { setParams({ tab: "contests", contest }, { replace: true }); setQuery(""); setOnly(""); setShown(PAGE); }}
       />
       <section className={card} aria-label={event.title}>
         <h2 className="text-lg font-bold">{event.title}</h2>
@@ -101,21 +105,41 @@ function ContestScores({ batch, onOpen }) {
             <Fact label="Median" value={percent(event.median)} />
             <Fact label="Highest" value={percent(event.highest)} />
             <Fact label="Took it" value={event.took} about={`of ${students.length} students`} />
-            {event.passMark != null && <Fact label="Passed" value={passed} about={`${share(passed, event.took)} of those who took it`} />}
-            {event.passMark != null && <Fact label="Pass mark" value={percent(event.passMark)} />}
+            {hasPassMark && <Fact label="Passed" value={passed} about={`${share(passed, event.took)} of those who took it`} />}
+            {hasPassMark && <Fact label="Just missed" value={near} about={`${event.passMark - NEAR} to ${event.passMark}%`} />}
           </div>
-          {event.average !== null && <Spread event={{ ...event, title: "How the marks were spread" }} />}
+          {event.average !== null && <Spread event={{ ...event, title: "How the marks were spread" }} passMark={event.passMark} />}
         </div>
       </section>
       <section aria-label="Marks" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-bold">Marks <span className="ml-1 text-sm font-normal text-muted-foreground">{rows.length}</span></h2>
-          <SearchBox value={query} onChange={(text) => { setQuery(text); setShown(PAGE); }} />
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+            {hasPassMark && (
+              <select aria-label="Show" value={only} onChange={(e) => { setOnly(e.target.value); setShown(PAGE); }} className={`${input} h-10`}>
+                <option value="">Everyone</option>
+                <option value="passed">Passed ({passed})</option>
+                <option value="near">Just missed ({near})</option>
+                <option value="below">Below the pass mark ({below})</option>
+              </select>
+            )}
+            <SearchBox value={query} onChange={(text) => { setQuery(text); setShown(PAGE); }} />
+            <DownloadList
+              name={`${event.title} ${only === "near" ? "just missed" : only}`}
+              students={rows.map((r) => ({ ...r.student, result: r.result }))}
+              columns={[
+                [`Score out of ${event.maxScore}`, (s) => s.result?.score],
+                ["Percent", (s) => s.result?.percent],
+                ["Taken", (s) => (s.result ? PLACES[s.result.place] : "No result")],
+                ["Average so far %", (s) => s.average],
+              ]}
+            />
+          </div>
         </div>
         <div className={`${card} p-0`}>
           {!rows.length
-            ? <Empty>No student matches.</Empty>
-            : <ul>{rows.slice(0, shown).map((row) => <Row key={row.student.email} row={row} maxScore={event.maxScore} onOpen={() => onOpen(row.student)} />)}</ul>}
+            ? <Empty>No students match.</Empty>
+            : <ul>{rows.slice(0, shown).map((row) => <Row key={row.student.email} row={row} maxScore={event.maxScore} onOpen={() => onOpen(row.student.email)} />)}</ul>}
         </div>
         {rows.length > shown && <button onClick={() => setShown((n) => n + PAGE)} className={`${ghost} self-center`}>Show more</button>}
       </section>

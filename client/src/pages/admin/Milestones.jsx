@@ -6,7 +6,9 @@ import MilestoneBadge from "../../components/milestones/MilestoneBadge";
 import StudentName from "../../components/milestones/StudentName";
 import { batchLabel } from "../../lib/batch";
 import { countByLevel, daysAgo, pickStudents } from "../../lib/faculty";
+import { indiaDay } from "../../lib/indiaTime";
 import { milestoneColor } from "../../lib/milestoneColor";
+import DownloadList from "./DownloadList.jsx";
 import SearchBox from "./SearchBox.jsx";
 
 const LEVELS = [1, 2, 3, 4, 5, 0]; // 0 is everyone still working towards M1
@@ -99,7 +101,20 @@ export default function Milestones() {
             {searching ? "Search results" : nameOf(level)}
             {data && <span className="ml-2 text-sm font-normal text-muted-foreground">{found.length}</span>}
           </h2>
-          <SearchBox value={query} onChange={(text) => { setQuery(text); setShown(PAGE); }} />
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+            <SearchBox value={query} onChange={(text) => { setQuery(text); setShown(PAGE); }} />
+            <DownloadList
+              name={searching ? "students" : nameOf(level)}
+              students={found.map((s) => ({ ...s, name: s.fullname || s.username }))}
+              columns={[
+                ["Milestone", (s) => s.actual],
+                ["Ready for", (s) => s.readyFor && `M${s.readyFor}`],
+                ["Questions", (s) => s.totalQuestions],
+                ["Peak rating", (s) => s.peakRating],
+                ["Last active", (s) => s.lastActiveAt && indiaDay(s.lastActiveAt)],
+              ]}
+            />
+          </div>
         </div>
         <div className="panel p-0">
           {failed ? (

@@ -14,6 +14,7 @@ import DropOff from "./DropOff.jsx";
 import ReviewQueue from "./ReviewQueue.jsx";
 import Students from "./Students.jsx";
 import NeedsHelp from "./NeedsHelp.jsx";
+import JuspayReadiness from "./JuspayReadiness.jsx";
 import AssignmentProgress from "./AssignmentProgress.jsx";
 import ContestDates from "./ContestDates.jsx";
 import NewtonScores from "./NewtonScores.jsx";
@@ -45,7 +46,7 @@ function AdminConsole() {
   const [overview, setOverview] = useState(null);
   const [batch, setBatch] = useState(null);
   const [error, setError] = useState("");
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(null); // a student's email
 
   const load = useCallback(() => {
     getOverview().then(setOverview).catch(() => {});
@@ -58,6 +59,7 @@ function AdminConsole() {
   const rates = batch ? dropOffRates(batch.steps) : {};
   const pending = overview?.pendingReviews;
   const firstName = user.fullname?.split(" ")[0];
+  const student = selected && batch?.students.find((s) => s.email === selected);
   const waiting = <div className={card}><Empty>{error || "Loading..."}</Empty></div>;
 
   return (
@@ -88,6 +90,8 @@ function AdminConsole() {
       {group.tabs && <Tabs look="pill" label={group.label} value={tab} onChange={open} tabs={group.tabs} />}
 
       {tab === "milestones" && <Milestones />}
+      {tab === "attention" && (batch ? <NeedsHelp batch={batch} onOpen={setSelected} onOverviewChanged={load} /> : waiting)}
+      {tab === "juspay" && (batch ? <JuspayReadiness batch={batch} onOpen={setSelected} /> : waiting)}
       {tab === "contests" && (batch ? <ContestScores batch={batch} onOpen={setSelected} /> : waiting)}
       {tab === "dropoff" && (batch ? <DropOff batch={batch} onOpen={setSelected} /> : waiting)}
       {tab === "reviews" && <ReviewQueue onChanged={load} />}
@@ -101,7 +105,6 @@ function AdminConsole() {
           <Students onOverviewChanged={load} />
         </>
       )}
-      {tab === "help" && <NeedsHelp onOverviewChanged={load} />}
       {tab === "assignments" && <AssignmentProgress />}
       {tab === "dates" && <ContestDates />}
       {tab === "newton" && <NewtonScores />}
@@ -109,7 +112,7 @@ function AdminConsole() {
       {tab === "report" && <BatchReport />}
       {tab === "audit" && <AuditLog />}
       {tab === "setup" && <Setup />}
-      {selected && <StudentScores student={selected} batch={batch} onClose={() => setSelected(null)} onChanged={load} />}
+      {student && <StudentScores student={student} batch={batch} onClose={() => setSelected(null)} onChanged={load} />}
     </div>
   );
 }

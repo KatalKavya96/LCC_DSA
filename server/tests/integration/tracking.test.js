@@ -39,6 +39,7 @@ describe("student list", () => {
     ["put", "/roster"], ["delete", "/roster/a@b.c"], ["get", "/setup"],
     ["get", "/students/export"], ["get", "/students/not-joined"], ["get", "/students/needs-help"],
     ["get", "/students/drop-off"], ["get", "/report"], ["get", "/report.pdf"], ["get", "/report.xlsx"],
+    ["post", "/notes"], ["delete", "/notes/0123456789abcdef01234567"],
   ])("%s %s is admin-only", async (method, path) => {
     expect((await request(app)[method](`/api/v1/admin${path}`)).status).toBe(401);
     const agent = await loginAs(app, await createUser());
@@ -148,6 +149,36 @@ describe("where the batch drops off", () => {
     expect(byName.Joined).toMatchObject({ username: joined.username, average: 80, needed: 1, sat: 1, results: [{ percent: 80, place: "present" }, { percent: 55, place: "home" }] });
     expect(byName.Later).toMatchObject({ average: null, needed: 1, sat: 0, results: [{ percent: 90, place: "home" }] });
     expect(byName.Silent).toMatchObject({ average: null, results: [] });
+  });
+});
+
+describe("notes on a student", () => {
+  const API = "/api/v1/admin";
+  const notesOf = async (agent, email) =>
+    (await agent.get(`${API}/students/drop-off`)).body.data.students.find((s) => s.email === email).notes;
+
+  it("work before the student joins, name who wrote them, and leave nothing behind when removed", async () => {
+    const email = `later@${D}`;
+    await RosterEntry.create({ email, fullname: "Later" });
+    const agent = await admin();
+    expect((await agent.post(`${API}/notes`).send({ email: ` LATER@${D}`, text: "  Spoke on 29 Dec  " })).status).toBe(201);
+    await agent.post(`${API}/notes`).send({ email, text: "Coming on Saturday" });
+    const [latest, first] = await notesOf(agent, email);
+    expect([latest.text, first.text]).toEqual(["Coming on Saturday", "Spoke on 29 Dec"]);
+    expect(first.by).toBeTruthy();
+
+    expect((await agent.delete(`${API}/notes/${first._id}`)).status).toBe(200);
+    expect((await agent.delete(`${API}/notes/${first._id}`)).status).toBe(404);
+    expect(await notesOf(agent, email)).toHaveLength(1);
+    const log = await AuditLog.find({ targetId: first._id }).sort({ at: 1 }).lean();
+    expect(log.map((a) => a.action)).toEqual(["note.create", "note.delete"]);
+    expect(JSON.stringify(log)).not.toContain("Spoke");
+  });
+
+  it.each([[{}, 400], [{ email: `x@${D}`, text: "Hi" }, 404], [{ email: { $ne: null }, text: "Hi" }, 404], [{ email: `x@${D}`, text: "a".repeat(501) }, 400]])("refuses %j", async (body, status) => {
+    const res = await (await admin()).post(`${API}/notes`).send(body);
+    expect([400, status]).toContain(res.status);
+    expect(res.status).toBeGreaterThanOrEqual(400);
   });
 });
 

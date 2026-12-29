@@ -16,7 +16,7 @@ The service serves the site and the API from one address. On two addresses, the 
 1. In [Google Cloud](https://console.cloud.google.com), create a project and set up the OAuth consent screen. If you're using a university account, choose **Internal**; otherwise choose **External** and publish the app. LCC DSA asks students only for name, email and picture.
 2. Create an OAuth client of type "Web application". Its redirect URI is `https://YOUR-SERVICE.onrender.com/api/v1/auth/google/callback`. You learn the exact address in step 3, so come back and fill it in.
 3. Keep the client ID and secret for step 3.
-4. To sync marks from a Google Sheet (Admin, Newton scores), turn on the [Google Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com) in the same project. An admin who presses Sync is then asked to let LCC DSA view their sheets. It is view-only, used once and never stored; students are never asked.
+4. To sync marks from a Google Sheet (Admin, Manage, Newton scores), turn on the [Google Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com) in the same project. An admin who presses Sync is then asked to let LCC DSA view their sheets. It is view-only, used once and never stored; students are never asked.
 
 Email sign-up is optional. It needs a domain you own that is verified in Resend, because Resend's shared address only delivers to your own inbox. Its free plan sends 100 emails a day. Without `RESEND_API_KEY`, students see only the Google button.
 
@@ -49,7 +49,7 @@ Remove the production `MONGO_URL` from your laptop afterwards. Love Babbar and S
 
 ## 5. Check it
 
-Open **Admin**, then **Setup**. Every line should be green. The last line shows your own IP address as the server sees it. If it differs from what a "what is my IP" site shows, change `TRUST_PROXY_HOPS`; otherwise everyone shares one rate limit.
+Open **Admin**, then **Manage**, then **Setup**. Every line should be green. The last line shows your own IP address as the server sees it. If it differs from what a "what is my IP" site shows, change `TRUST_PROXY_HOPS`; otherwise everyone shares one rate limit.
 
 Then sign in on an iPhone, verify a real LeetCode account, and take one student from sign-up to an approved milestone.
 

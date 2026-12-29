@@ -6,6 +6,12 @@ import { card, input, primary, danger, ghost, errMsg } from "./ui.js";
 import Empty from "./Empty.jsx";
 
 const MAX = 500;
+const GROUPS = [
+  { level: "", label: "Every student" },
+  { level: 0, label: "Students with no milestone yet" },
+  ...[1, 2, 3, 4, 5].map((level) => ({ level, label: `Students at Milestone ${level}` })),
+];
+const groupLabel = (level) => GROUPS.find((g) => g.level === (level ?? "")).label;
 const todayInIndia = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const day = (date) => new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
@@ -13,14 +19,16 @@ const day = (date) => new Date(date).toLocaleDateString("en-IN", { day: "numeric
 function AnnouncementForm({ item, onSaved, onCancel }) {
   const [text, setText] = useState(item?.text ?? "");
   const [lastDay, setLastDay] = useState(item?.lastDay ?? "");
+  const [level, setLevel] = useState(item?.level ?? "");
   const [saving, setSaving] = useState(false);
   const submit = async (e) => {
     e.preventDefault();
     setSaving(true);
+    const body = { text, lastDay, level: level === "" ? null : Number(level) };
     try {
-      if (item) await updateAnnouncement(item._id, { text, lastDay });
-      else await postAnnouncement({ text, lastDay });
-      toast.success(item ? "Announcement updated" : "Posted on every student's home page");
+      if (item) await updateAnnouncement(item._id, body);
+      else await postAnnouncement(body);
+      toast.success(item ? "Announcement updated" : level === "" ? "Posted on every student's home page" : "Posted on their home page");
       setText("");
       setLastDay("");
       onSaved();
@@ -45,7 +53,13 @@ function AnnouncementForm({ item, onSaved, onCancel }) {
         />
         <p className="mt-1.5 text-right text-xs text-subtle-foreground">{text.length} / {MAX}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <label className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+          For
+          <select value={level} onChange={(e) => setLevel(e.target.value)} className={input}>
+            {GROUPS.map((g) => <option key={g.label} value={g.level}>{g.label}</option>)}
+          </select>
+        </label>
         <label className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
           Last day to show it (optional)
           <input type="date" min={todayInIndia()} value={lastDay} onChange={(e) => setLastDay(e.target.value)} className={input} />
@@ -80,7 +94,7 @@ function Item({ item, onChanged }) {
     <li className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 py-5">
       <div className={`min-w-0 flex-1 basis-64 ${item.live ? "" : "text-muted-foreground"}`}>
         <AnnouncementText text={item.text} />
-        <p className="mt-1.5 text-xs text-subtle-foreground">Posted {day(item.createdAt)} · {until}</p>
+        <p className="mt-1.5 text-xs text-subtle-foreground">{groupLabel(item.level)} · Posted {day(item.createdAt)} · {until}</p>
       </div>
       {mode === "remove" ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">

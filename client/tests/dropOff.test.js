@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropOffLists, dropOffRates, missedRate, stopText } from "../src/lib/dropOff.js";
+import { dropOffLists, dropOffRates, missedRate, stageSplit, stopText } from "../src/lib/dropOff.js";
 
 const stage = { id: "1:contest", level: 1, kind: "contest", passMark: 70, from: 10, sat: 6, passed: 2 };
 const person = (name, stop, home = [], unknown = []) => ({ name, email: `${name}@x`, enrollmentNo: "", group: "", needed: 2, sat: 1, stop: stop && { stage: "1:contest", ...stop }, home, unknown });
@@ -14,7 +14,8 @@ describe("the drop-off page", () => {
     expect(sit.students).toEqual([]);
     expect(pass.students).toEqual([near, far]);
     expect(pass.describe(near)).toEqual({ line: "Best is 62.5%, 7.5 short of 70%", detail: "C1: 62.5% (Class) · C2: Absent" });
-    expect(pass.filters.map((f) => [f.id, f.count])).toEqual([["stopped", 1], ["tried", 1]]);
+    expect(pass.filters.map((f) => [f.id, f.count])).toEqual([["near", 1], ["stopped", 1], ["tried", 1]]);
+    expect(stageSplit(stage, [far, near, oaOnly])).toEqual({ passed: 2, tried: 3, stopped: 1, never: 4 });
   });
 
   it("shows home scores even for someone who isn't stuck, such as an OA", () => {

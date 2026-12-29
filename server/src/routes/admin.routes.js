@@ -19,6 +19,7 @@ import {
   getSystemChecks,
 } from "../controllers/admin.controller.js";
 import { downloadReportPdf, downloadReportSheet, getReport } from "../controllers/report.controller.js";
+import { addStudentNote, deleteStudentNote } from "../controllers/studentNote.controller.js";
 import { getAssignmentReport } from "../controllers/assignment.controller.js";
 import {
   createAnnouncement,
@@ -40,6 +41,8 @@ router.get("/students/not-joined", listNotJoined);
 router.get("/students/needs-help", listNeedsHelp);
 router.get("/students/drop-off", getDropOff);
 router.get("/students/by-milestone", listByMilestone);
+router.post("/notes", addStudentNote);
+router.delete("/notes/:noteId", deleteStudentNote);
 router.get("/students/:id", getStudent);
 router.put("/students/:id/leetcode", setStudentLeetcode);
 router.get("/report", getReport);

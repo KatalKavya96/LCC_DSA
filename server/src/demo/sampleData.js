@@ -5,6 +5,7 @@ import { ContestEvent } from "../models/contestEvent.models.js";
 import { RosterEntry } from "../models/roster.models.js";
 import { Resource } from "../models/resource.models.js";
 import { EventScore, MilestoneAward, MilestoneEvent, MilestoneSubmission } from "../models/milestone.models.js";
+import { StudentNote } from "../models/studentNote.models.js";
 import { Announcement } from "../models/announcement.models.js";
 import { Sheet } from "../models/sheet.models.js";
 import { SheetQuestion } from "../models/sheetQuestion.models.js";
@@ -167,7 +168,7 @@ export async function addSampleStudents() {
         await EventScore.create({ eventId: contest._id, userId: user._id, level: 1, kind: "contest", score, percent: score, attendance: "present", enteredBy: admin._id });
       }
       if (score) {
-        const second = Math.max(0, score - 25);
+        const second = Math.max(0, score - (name === "Riya Kapoor" ? 50 : 25));
         await EventScore.create({ eventId: retest._id, userId: user._id, level: 1, kind: "contest", score: second, percent: second, enteredBy: admin._id });
         // Everyone takes the first in class, misses the second and takes the third at home.
         for (const [i, percent] of [score - 12, 0, score - 7].entries()) {
@@ -212,6 +213,7 @@ export async function addSampleStudents() {
     await Resource.create({
       category: "external", title: "LeetCode Top Interview 150", url: "https://leetcode.com/studyplan/top-interview-150/", createdBy: admin._id,
     });
+    await StudentNote.create({ email: emailOf("Ishaan Gupta"), text: "Spoke after class (sample). Will come to the next contest.", authorId: admin._id });
     await Announcement.create({ text: "OA 3 is on Saturday at 10 AM (sample).\nKeep your student ID with you.", createdBy: admin._id });
     await ContestEvent.insertMany(
       [["Weekly Contest (sample)", 2, "08:00"], ["Biweekly Contest (sample)", 8, "20:00"]].map(([event, days, time], i) => {
