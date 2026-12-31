@@ -104,6 +104,12 @@ describe("site watch", () => {
     expect(page.issues[0].body).toContain("home page, status 500");
   });
 
+  it("passes on the reason Render gives when no server answered", async () => {
+    const w = world({ ready: () => new Response("Bad Gateway", { status: 502, headers: { "x-render-routing": "no-server" } }) });
+    await w.run();
+    expect(w.issues[0].body).toContain('status 502, Render says "no-server"');
+  });
+
   it("doesn't blame the site when the watcher itself is offline", async () => {
     const w = world({ ready: down, internet: false });
     await expect(w.run()).rejects.toThrow("no internet");

@@ -1,5 +1,6 @@
 // Builds every model's indexes in the database. Production runs with
-// autoIndex off, so run this after each deploy that adds an index:
+// autoIndex off, and src/index.js builds them this way each time it starts. By
+// hand:
 //   npm run db:indexes            # show what's missing
 //   npm run db:indexes -- --apply # build it
 // Unique indexes (handle claims, awards, one open review per level) are
