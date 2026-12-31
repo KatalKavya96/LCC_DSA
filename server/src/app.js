@@ -7,6 +7,7 @@ import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
 import { apiLimiter, rejectMongoOperators } from "./middlewares/security.middleware.js";
+import { requireStarted } from "./utils/startup.js";
 import { ApiError } from "./utils/api-error.js";
 import passport from "./config/passport.js";
 import healthCheckRouter from "./routes/healthcheck.routes.js";
@@ -73,6 +74,8 @@ app.use(passport.initialize());
 
 // Routes
 app.use("/api/v1/healthcheck", healthCheckRouter);
+// Everything below needs the database.
+app.use("/api/v1", requireStarted);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/platforms", platformRouter);

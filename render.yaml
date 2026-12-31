@@ -13,9 +13,8 @@ services:
     buildCommand: >-
       cd client && npm ci --include=dev && npm run build &&
       cd ../server && npm ci --omit=dev
-    # Building an index that already exists does nothing, and the unique ones
-    # are what stop double claims and double awards.
-    startCommand: cd server && npm run db:indexes -- --apply && exec node src/index.js
+    # The server builds missing database indexes itself as it starts.
+    startCommand: cd server && exec node src/index.js
     healthCheckPath: /api/v1/healthcheck/ready
     envVars:
       - key: NODE_VERSION

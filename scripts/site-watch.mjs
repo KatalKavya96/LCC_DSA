@@ -103,6 +103,12 @@ export async function siteWatch({ env, fetch = globalThis.fetch, sleep = wait, n
     log(`Fixed: ${issue.title}`);
   }
 
+  // Render names its own reason in this header when no server of ours answered.
+  function withReason(res) {
+    const reason = res.headers.get("x-render-routing");
+    return `status ${res.status}${reason ? `, Render says "${reason}"` : ""}`;
+  }
+
   // null when the site works, otherwise what is wrong.
   async function lookAtSite() {
     try {
@@ -110,7 +116,7 @@ export async function siteWatch({ env, fetch = globalThis.fetch, sleep = wait, n
       // Render's own "waking up" page also answers, so the answer itself is read.
       const answer = await ready.json().catch(() => null);
       if (answer?.data?.db === false) return "database";
-      if (!ready.ok || answer?.data?.db !== true) return `status ${ready.status}`;
+      if (!ready.ok || answer?.data?.db !== true) return withReason(ready);
       const page = await fetch(`${site}/`, { signal: AbortSignal.timeout(30_000) });
       return page.ok && (await page.text()).includes('id="root"') ? null : `home page, status ${page.status}`;
     } catch {
