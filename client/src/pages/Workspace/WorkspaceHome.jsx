@@ -7,6 +7,7 @@ import ComingUp from "../../components/home/ComingUp";
 import Notice from "../../components/home/Notice";
 import Standing from "../../components/home/Standing";
 import VerifyCard from "../../components/home/VerifyCard";
+import { NewYearGreeting } from "../../components/newYear/NewYear";
 import { UserContext } from "../../context/UserContext";
 import { headline } from "../../lib/home";
 import { setNextMilestone } from "../../lib/nextMilestone";
@@ -43,6 +44,7 @@ export default function WorkspaceHome() {
     <div className="flex flex-col gap-6 text-foreground">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
+          <NewYearGreeting className="mb-2" />
           {!failed && <p className="text-sm text-muted-foreground">{greeting}</p>}
           <h1 className="mt-1.5 min-h-9 text-balance break-words text-3xl font-extrabold tracking-tight max-sm:min-h-8 max-sm:text-2xl">
             {home ? headline(home, unverified) : failed ? greeting : <span className="sr-only">Home</span>}

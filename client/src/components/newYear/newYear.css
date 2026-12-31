@@ -1,0 +1,58 @@
+/* The New Year look, on while <html> has data-season (see src/lib/newYear.js).
+   The repeated attribute makes it win over a student's milestone colours. Names
+   and badges have their own colours, so they stay as earned. */
+[data-season][data-season][data-season] {
+  --primary: #8a5a00;
+  --primary-hover: #6f4800;
+  --brand: #8a5a00;
+  --background: #faf8f3;
+  --ring: var(--brand);
+  --heat-1: color-mix(in srgb, var(--brand) 25%, var(--heat-0));
+  --heat-2: color-mix(in srgb, var(--brand) 50%, var(--heat-0));
+  --heat-3: color-mix(in srgb, var(--brand) 75%, var(--heat-0));
+  --heat-4: var(--brand);
+}
+.dark[data-season][data-season][data-season] {
+  --primary: #f7c95c;
+  --primary-hover: #ffdc8a;
+  --primary-foreground: #16191d;
+  --brand: #ffd166;
+  --background: #090b16;
+  --card: #141829;
+  --popover: #141829;
+  --secondary: #20263b;
+  --muted: #20263b;
+  --accent: #2b3350;
+  --border: #252c44;
+  --heat-0: #20263b;
+}
+
+/* Two sets of bulbs take turns. Only opacity moves, so the lights cost the page
+   nothing while someone works. */
+.ny-lights {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 22px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ny-lights > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ny-wire { stroke: #6b7280; }
+.dark .ny-wire { stroke: #4a5270; }
+
+.ny-greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ny-bulbs { animation: ny-twinkle 2.4s ease-in-out infinite; }
+  .ny-bulbs-late { animation-delay: -1.2s; }
+}
+@keyframes ny-twinkle {
+  50% { opacity: 0.3; }
+}
