@@ -6,6 +6,8 @@ try {
     document.documentElement.classList.remove("dark");
     document.querySelector('meta[name="theme-color"]').content = "#f6f7f9";
   }
+  // The New Year look, until the time in src/lib/newYear.js.
+  if (Date.now() < Date.parse("2027-01-03T00:35:00+05:30")) document.documentElement.dataset.season = "new-year";
   // The student's milestone theme (see src/lib/milestoneEffects.js).
   const level = localStorage.getItem("milestone-level");
   if (level) document.documentElement.dataset.milestone = level;

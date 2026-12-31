@@ -18,6 +18,7 @@ import { useNextMilestone } from "../lib/nextMilestone";
 import { ProgressAvatar, ProgressDetails, ProgressLabel } from "./milestones/NextMilestone";
 import StudentName from "./milestones/StudentName";
 import ThemeToggle from "./ThemeToggle";
+import { NewYearLights } from "./newYear/NewYear";
 
 const navLinkCls = ({ isActive }) =>
   isActive
@@ -108,6 +109,7 @@ function Navbar() {
 
   return (
     <nav className="fixed top-0 left-0 w-full bg-background border-b border-border px-6 max-sm:px-3 py-3 flex items-center justify-between h-18 z-50">
+      <NewYearLights />
       <Link to="/" className="flex items-center gap-2 box-border">
         <Logo className="text-[26px] max-sm:text-2xl" />
       </Link>

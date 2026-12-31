@@ -7,6 +7,7 @@ import { CompanySheets } from "../../components/CompanyWiseKit/CompanySheets";
 import { UserContext } from "../../context/UserContext.jsx";
 import { getMilestoneLevels } from "../../api/milestones.api.js";
 import MilestoneBadge from "../../components/milestones/MilestoneBadge";
+import { NewYearGreeting } from "../../components/newYear/NewYear";
 import SiteVideo from "./SiteVideo";
 import { milestoneColor } from "../../lib/milestoneColor";
 
@@ -67,6 +68,7 @@ export default function LandingPage() {
       <main>
         <section className="mx-auto grid max-w-7xl items-center gap-12 px-6 pb-16 pt-32 lg:grid-cols-[5fr_7fr]">
           <div>
+            <NewYearGreeting className="mb-4" />
             <h1 className="text-5xl font-extrabold leading-[1.08] tracking-tight max-sm:text-4xl xl:text-6xl">
               Get tracked for your <span className="text-brand">DSA Milestones</span> for placement
             </h1>
