@@ -8,7 +8,7 @@ import {
   setSelfReported,
   studentAssignments,
 } from "../services/assignment.service.js";
-import { recordLeetcodeSolves } from "../services/leetcodeSolves.service.js";
+import { importInterview150, recordLeetcodeSolves } from "../services/leetcodeSolves.service.js";
 import { setRevision, studentToday } from "../services/today.service.js";
 
 const leetcodeAccount = (user) => user.connectedPlatforms?.find((p) => p.platform === "leetcode");
@@ -55,6 +55,18 @@ export const checkLeetcode = asyncHandler(async (req, res) => {
     submissions.map((s) => ({ titleSlug: s.titleSlug, solvedAt: new Date(Number(s.timestamp) * 1000) })),
   );
   return res.status(200).json(new ApiResponse(200, { confirmed: assignments, interview150 }, "LeetCode checked"));
+});
+
+// Body: { username, solved: [LeetCode problem names] }, from a list the student pasted.
+export const importSolvedList = asyncHandler(async (req, res) => {
+  const { username, solved } = req.body ?? {};
+  const isList = Array.isArray(solved) && solved.length <= 150 && solved.every((slug) => typeof slug === "string");
+  if (typeof username !== "string" || !isList) throw new ApiError(400, "That isn't a solved list");
+  const account = leetcodeAccount(req.user);
+  if (!account?.isVerified) throw new ApiError(403, "Verify your LeetCode account in your profile first.");
+  const added = await importInterview150(req.user._id, username, solved);
+  if (added === null) throw new ApiError(409, `That list is from another LeetCode account. Sign in there as ${account.username}.`);
+  return res.status(200).json(new ApiResponse(200, { added }, "Solves added"));
 });
 
 export const getAssignmentReport = asyncHandler(async (req, res) => {
