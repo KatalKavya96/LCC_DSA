@@ -43,14 +43,28 @@ async function tickInterview150(userId, submissions) {
   return solvedAt.size;
 }
 
+async function ownsAccount(userId, username) {
+  const user = await User.findById(userId).select("connectedPlatforms").lean();
+  const account = user?.connectedPlatforms?.find((p) => p.platform === "leetcode");
+  return Boolean(account?.isVerified) && sameHandle(account.username, username);
+}
+
+// Ticks the problems in a list the student copied from LeetCode while signed in
+// (client/src/lib/leetcodeImport.js). The list can be edited, so it proves no
+// more than a tick by hand and never confirms assignments. Returns how many
+// problems were new, or null when the list is from another account.
+export async function importInterview150(userId, username, slugs) {
+  if (!(await ownsAccount(userId, username))) return null;
+  const now = new Date();
+  return tickInterview150(userId, slugs.map((titleSlug) => ({ titleSlug, solvedAt: now })));
+}
+
 // Records what a LeetCode account's recent accepted submissions prove:
 // [{ titleSlug, solvedAt }]. Only a verified account counts, so typing in a
 // friend's username confirms nothing. Returns how many problems changed.
 export async function recordLeetcodeSolves(userId, username, submissions) {
   if (!submissions.length) return { assignments: 0, interview150: 0 };
-  const user = await User.findById(userId).select("connectedPlatforms").lean();
-  const account = user?.connectedPlatforms?.find((p) => p.platform === "leetcode");
-  if (!account?.isVerified || !sameHandle(account.username, username)) return { assignments: 0, interview150: 0 };
+  if (!(await ownsAccount(userId, username))) return { assignments: 0, interview150: 0 };
   return {
     assignments: await confirmAssignments(userId, submissions),
     interview150: await tickInterview150(userId, submissions),

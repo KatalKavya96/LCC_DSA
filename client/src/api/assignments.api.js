@@ -7,3 +7,4 @@ export const checkLeetcodeSolves = async () => (await axiosInstance.post("assign
 export const getToday = async () => (await axiosInstance.get("assignments/today")).data.data;
 export const setProblemRevision = async (key, done) =>
   (await axiosInstance.put(`assignments/problems/${key}/revision`, { done })).data.data;
+export const importSolvedList = async (list) => (await axiosInstance.post("assignments/interview-150", list)).data.data;

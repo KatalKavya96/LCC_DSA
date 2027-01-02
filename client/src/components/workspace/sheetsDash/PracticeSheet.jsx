@@ -10,7 +10,8 @@ import {
   toggleBookmarkQuestion,
   toggleSheetQuestion,
 } from "../../../api/sheets.api";
-import { checkLeetcodeSolves } from "../../../api/assignments.api";
+import { checkLeetcodeSolves, importSolvedList } from "../../../api/assignments.api";
+import { readSolvedList, SOLVED_LIST_URL } from "../../../lib/leetcodeImport";
 import QuestionCompletionCheckbox from "./QuestionCompletionCheckbox";
 
 const resourceLabels = {
@@ -122,8 +123,78 @@ function PracticePart({ part, parentLabel, onChange }) {
 
 const INTERVIEW_150 = "leetcode-top-interview-150";
 
+const ticked = (count) => `${count} more ${count === 1 ? "problem" : "problems"} ticked from LeetCode`;
+const reasonFor = ({ response }, fallback) =>
+  (response?.status < 500 && response.data?.message) || fallback;
+
+// Adds everything the student solved before joining, from a page they copy.
+function SolvedListImport({ onFound }) {
+  const [text, setText] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    let list;
+    try {
+      list = readSolvedList(text);
+    } catch (error) {
+      toast.error(error.message);
+      return;
+    }
+    setSaving(true);
+    try {
+      const { added } = await importSolvedList(list);
+      setText("");
+      if (added) await onFound();
+      toast.success(added ? ticked(added) : "Everything on that list was already ticked");
+    } catch (error) {
+      toast.error(reasonFor(error, "Could not add your solves. Try again shortly."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <details className="group w-full border-t border-border pt-4">
+      <summary className={`flex cursor-pointer list-none items-center justify-between gap-3 rounded font-semibold text-foreground [&::-webkit-details-marker]:hidden ${focusClass}`}>
+        Add everything you have ever solved
+        <ChevronDown size={16} className="group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <form onSubmit={submit} className="mt-4 flex flex-col items-start gap-4">
+        <ol className="list-decimal space-y-1.5 pl-5">
+          <li>On a laptop, sign in to LeetCode in this browser.</li>
+          <li>
+            Open{" "}
+            <a href={SOLVED_LIST_URL} target="_blank" rel="noopener noreferrer" className={`rounded text-brand hover:underline ${focusClass}`}>
+              your solved list
+            </a>
+            . It is a page of plain text from LeetCode.
+          </li>
+          <li>Select all of it, copy it and paste it here.</li>
+        </ol>
+        <textarea
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          rows={3}
+          spellCheck={false}
+          aria-label="Your solved list from LeetCode"
+          placeholder="Paste here"
+          className={`w-full rounded-lg border border-input bg-transparent p-3 font-mono text-xs text-foreground ${focusClass}`}
+        />
+        <button
+          type="submit"
+          disabled={saving || !text.trim()}
+          className={`rounded font-semibold text-brand hover:underline disabled:opacity-60 ${focusClass}`}
+        >
+          {saving ? "Adding..." : "Add my solves"}
+        </button>
+      </form>
+    </details>
+  );
+}
+
 // LeetCode shows other sites only an account's last 20 accepted submissions, so
-// anything older has to be ticked by the student.
+// anything older comes from the student.
 function LeetcodeCheck({ onFound }) {
   const [checking, setChecking] = useState(false);
 
@@ -132,12 +203,9 @@ function LeetcodeCheck({ onFound }) {
     try {
       const { interview150 } = await checkLeetcodeSolves();
       if (interview150) await onFound();
-      toast.success(interview150
-        ? `${interview150} more ${interview150 === 1 ? "problem" : "problems"} ticked from LeetCode`
-        : "Nothing new in your last 20 accepted submissions");
+      toast.success(interview150 ? ticked(interview150) : "Nothing new in your last 20 accepted submissions");
     } catch (error) {
-      const { status, data } = error.response ?? {};
-      toast.error(status < 500 && data?.message ? data.message : "LeetCode isn't answering. Try again shortly.");
+      toast.error(reasonFor(error, "LeetCode isn't answering. Try again shortly."));
     } finally {
       setChecking(false);
     }
@@ -147,7 +215,7 @@ function LeetcodeCheck({ onFound }) {
     <div className="panel mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-sm text-muted-foreground">
       <p className="max-w-xl">
         With a verified LeetCode account, new solves are ticked for you from your last 20 accepted
-        submissions. LeetCode doesn't share older ones, so tick those yourself.
+        submissions. Add older ones once, below.
       </p>
       <button
         type="button"
@@ -158,6 +226,7 @@ function LeetcodeCheck({ onFound }) {
         <RefreshCw size={15} className={checking ? "animate-spin" : ""} aria-hidden="true" />
         {checking ? "Checking..." : "Check my LeetCode"}
       </button>
+      <SolvedListImport onFound={onFound} />
     </div>
   );
 }

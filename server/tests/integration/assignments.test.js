@@ -173,6 +173,29 @@ describe("Interview 150", () => {
     expect((await agent.get("/api/v1/sheets/bookmarks")).body.data[0].questions).toMatchObject([{ title: "3sum", completed: true }]);
   });
 
+  it("adds a pasted list once, without confirming assignments", async () => {
+    const agent = await loginAs(app, await student());
+    const add = (body) => agent.post(`${API}/interview-150`).send(body);
+    const list = { username: "asha_lc", solved: ["two-sum", "candy", "contiguous-array"] };
+    expect((await add(list)).body.data).toEqual({ added: 2 });
+    expect((await add(list)).body.data).toEqual({ added: 0 });
+    expect(await solved(agent)).toBe(2);
+    expect((await load(agent)).summary.all.done).toBe(0);
+    for (const bad of [{}, { username: "asha_lc" }, { username: "asha_lc", solved: [{ $ne: 1 }] }, { username: "asha_lc", solved: Array(151).fill("x") }]) {
+      expect((await add(bad)).status).toBe(400);
+    }
+  });
+
+  it("refuses a pasted list from another or an unverified account", async () => {
+    const list = { username: "Ravi_LC", solved: ["two-sum"] };
+    const agent = await loginAs(app, await student());
+    const res = await agent.post(`${API}/interview-150`).send(list);
+    expect([res.status, res.body.message]).toEqual([409, expect.stringContaining("Asha_LC")]);
+    const unverified = await loginAs(app, await student(false));
+    expect((await unverified.post(`${API}/interview-150`).send({ ...list, username: "Asha_LC" })).status).toBe(403);
+    expect(await solved(agent)).toBe(0);
+  });
+
   it("ticks nothing from an unverified or different account", async () => {
     const unverified = await student(false);
     await sync(unverified, ["two-sum"]);
